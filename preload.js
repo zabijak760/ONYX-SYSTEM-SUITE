@@ -1,13 +1,17 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
-    getDrives: () => ipcRenderer.invoke('get-drives'),
-    selectFolder: () => ipcRenderer.invoke('select-folder'),
-    scanDirectory: (path, options) => ipcRenderer.invoke('scan-directory', path, options),
-    getFolderSize: (path) => ipcRenderer.invoke('get-folder-size', path),
-    openLocation: (path) => ipcRenderer.invoke('open-location', path),
-    deleteFile: (path) => ipcRenderer.invoke('delete-file', path),
     checkAdmin: () => ipcRenderer.invoke('check-admin'),
-    openExternal: (url) => ipcRenderer.invoke('open-external', url),
-    onScanProgress: (callback) => ipcRenderer.on('scan-progress', (event, data) => callback(data))
+    getDrives: () => ipcRenderer.invoke('get-drives'),
+    scanFolder: (path, options) => ipcRenderer.invoke('scan-folder', path, options),
+    calculateCleanerSizes: () => ipcRenderer.invoke('calculate-cleaner-sizes'),
+    cleanTemp: () => ipcRenderer.invoke('clean-temp'),
+    cleanCache: () => ipcRenderer.invoke('clean-cache'),
+    cleanPrefetch: () => ipcRenderer.invoke('clean-prefetch'),
+    checkUpdates: () => ipcRenderer.invoke('check-updates'),
+    openPath: (p) => ipcRenderer.invoke('open-path', p),
+    selectFolder: () => ipcRenderer.invoke('select-folder'),
+    minWindow: () => ipcRenderer.invoke('window-min'),
+    maxWindow: () => ipcRenderer.invoke('window-max'),
+    closeWindow: () => ipcRenderer.invoke('window-close')
 });
