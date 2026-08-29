@@ -1,15 +1,15 @@
 {
-  "name": "disk-analyzer-pro",
-  "version": "3.2.0",
-  "description": "Disk Analyzer Pro - Professional Disk Space Analyzer",
+  "name": "disk-analyzer-pro-v4",
+  "version": "4.0.0",
+  "description": "Disk Analyzer Pro Ultimate Titanium - Next-Gen Storage & SSD Management Suite",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win"
   },
   "build": {
-    "appId": "com.diskanalyzer.pro",
-    "productName": "Disk Analyzer Pro",
+    "appId": "com.diskanalyzer.pro.titanium",
+    "productName": "Disk Analyzer Pro Ultimate",
     "win": {
       "target": [
         "nsis",

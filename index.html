@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Disk Analyzer Pro v3.2</title>
+    <title>Disk Analyzer Pro Titanium v4.0</title>
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -21,16 +21,16 @@
                             base: '#000000',
                             card: '#080808',
                             panel: '#0f0f0f',
-                            border: '#1a1a1a',
-                            borderHover: '#333333',
+                            border: '#171717',
+                            borderHover: '#2e2e2e',
                             muted: '#737373'
                         }
                     },
                     boxShadow: {
-                        'oled-card': '0 0 0 1px rgba(255,255,255,0.06), 0 8px 30px rgba(0,0,0,0.85)',
-                        'oled-hover': '0 0 0 1px rgba(255,255,255,0.18), 0 16px 40px rgba(0,0,0,0.95), 0 0 35px var(--accent-glow, rgba(255,255,255,0.08))',
+                        'oled-card': '0 0 0 1px rgba(255,255,255,0.06), 0 8px 30px rgba(0,0,0,0.9)',
+                        'oled-hover': '0 0 0 1px rgba(255,255,255,0.2), 0 16px 45px rgba(0,0,0,0.98), 0 0 35px var(--accent-glow, rgba(255,255,255,0.08))',
                         'sidebar-glow': '0 10px 40px -10px var(--accent-glow, rgba(255,255,255,0.05))',
-                        'button-glow': '0 0 25px var(--accent-glow, rgba(255,255,255,0.15))'
+                        'button-glow': '0 0 25px var(--accent-glow, rgba(255,255,255,0.18))'
                     }
                 }
             }
@@ -40,7 +40,7 @@
         :root {
             --app-font: 'Inter', system-ui, -apple-system, sans-serif;
             --accent-color: #ffffff;
-            --accent-glow: rgba(255, 255, 255, 0.12);
+            --accent-glow: rgba(255, 255, 255, 0.15);
             --accent-border: rgba(255, 255, 255, 0.25);
         }
 
@@ -52,7 +52,7 @@
             overflow: hidden;
         }
 
-        /* Custom Scrollbar */
+        /* Custom Scrollbars */
         ::-webkit-scrollbar {
             width: 5px;
             height: 5px;
@@ -68,20 +68,10 @@
             background: #404040;
         }
 
-        .accent-text {
-            color: var(--accent-color) !important;
-        }
-        .accent-border {
-            border-color: var(--accent-border) !important;
-        }
-        .accent-bg {
-            background-color: var(--accent-color) !important;
-        }
-        .accent-glow-card {
-            box-shadow: 0 0 0 1px var(--accent-border), 0 0 30px var(--accent-glow);
-        }
-        
-        /* Interactive Nav transitions */
+        .accent-text { color: var(--accent-color) !important; }
+        .accent-border { border-color: var(--accent-border) !important; }
+        .accent-bg { background-color: var(--accent-color) !important; }
+
         .nav-btn {
             position: relative;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -103,12 +93,19 @@
             box-shadow: 0 0 12px var(--accent-color);
         }
 
-        @keyframes pulse-subtle {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.85; transform: scale(0.995); }
+        /* Treemap Node Styles */
+        .treemap-cell {
+            position: absolute;
+            box-sizing: border-box;
+            border: 1px solid #000000;
+            overflow: hidden;
+            transition: all 0.15s ease-out;
+            cursor: pointer;
         }
-        .animate-subtle {
-            animation: pulse-subtle 4s ease-in-out infinite;
+        .treemap-cell:hover {
+            z-index: 10;
+            outline: 2px solid var(--accent-color);
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
         }
     </style>
 </head>
@@ -117,20 +114,18 @@
     <!-- Top Windows Drag Bar -->
     <header class="h-10 bg-black border-b border-oled-border flex items-center justify-between px-4 select-none flex-shrink-0 z-50" style="-webkit-app-region: drag;">
         <div class="flex items-center gap-2.5">
-            <!-- Modern Disk Vector Icon -->
             <div class="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center p-0.5 border border-white/20">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5 text-white">
-                    <rect x="2" y="4" width="20" height="16" rx="3"></rect>
-                    <path d="M6 16h.01"></path>
-                    <path d="M10 16h8"></path>
-                    <path d="M6 8h12"></path>
+                    <rect x="2" y="3" width="20" height="18" rx="3"></rect>
+                    <path d="M7 7h10"></path>
+                    <circle cx="7" cy="15" r="1.5"></circle>
+                    <path d="M11 15h6"></path>
                 </svg>
             </div>
-            <span class="text-xs font-black tracking-wider uppercase text-neutral-300" id="titleBarApp">Disk Analyzer Pro</span>
-            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-900 text-neutral-400 border border-neutral-800">v3.2 OLED</span>
+            <span class="text-xs font-black tracking-wider uppercase text-neutral-300">Disk Analyzer Pro</span>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-neutral-900 text-neutral-400 border border-neutral-800">v4.0 Titanium</span>
         </div>
 
-        <!-- Window Action Buttons -->
         <div class="flex items-center gap-1" style="-webkit-app-region: no-drag;">
             <button id="btnMin" class="w-7 h-7 flex items-center justify-center rounded hover:bg-neutral-800 transition-colors text-neutral-400 hover:text-white">
                 <svg class="w-3 h-3" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="20" y2="12"></line></svg>
@@ -144,38 +139,72 @@
         </div>
     </header>
 
-    <!-- Main Workspace Container -->
+    <!-- Main Workspace -->
     <div class="flex flex-1 overflow-hidden">
         
-        <!-- Left Sidebar Navigation & Analytics -->
-        <aside class="w-72 bg-black border-r border-oled-border flex flex-col flex-shrink-0 z-40 select-none">
+        <!-- Left Sidebar Navigation -->
+        <aside class="w-72 bg-black border-r border-oled-border flex flex-col flex-shrink-0 z-40 select-none overflow-y-auto">
             
-            <!-- Navigation List -->
             <div class="p-3 space-y-1">
+                <!-- 1. Dashboard -->
                 <button data-target="view-dashboard" class="nav-btn active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white hover:bg-neutral-900/60">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
                     <span id="nav-dashboard">Dashboard</span>
                 </button>
+
+                <!-- 2. Treemap -->
+                <button data-target="view-treemap" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white hover:bg-neutral-900/60">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="2"></rect><line x1="10" y1="2" x2="10" y2="22"></line><line x1="10" y1="12" x2="22" y2="12"></line></svg>
+                    <span id="nav-treemap">Visual Treemap</span>
+                    <span class="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded bg-white text-black font-extrabold">MAP</span>
+                </button>
+
+                <!-- 3. Scanner -->
                 <button data-target="view-scanner" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white hover:bg-neutral-900/60">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                    <span id="nav-scanner">Scanner</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <span id="nav-scanner">Deep Scanner</span>
                 </button>
+
+                <!-- 4. Duplicate Finder -->
+                <button data-target="view-duplicates" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white hover:bg-neutral-900/60">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                    <span id="nav-duplicates">Duplicate Finder</span>
+                    <span class="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">MD5</span>
+                </button>
+
+                <!-- 5. Snapshots -->
+                <button data-target="view-snapshots" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white hover:bg-neutral-900/60">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span id="nav-snapshots">What's Eating My Space?</span>
+                </button>
+
+                <!-- 6. Cleaner -->
                 <button data-target="view-cleaner" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white hover:bg-neutral-900/60">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    <span id="nav-cleaner">Disk Cleaner</span>
-                    <span class="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded bg-white text-black font-extrabold">NEW</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                    <span id="nav-cleaner">Cleaner Suite</span>
                 </button>
+
+                <!-- 7. Shredder -->
+                <button data-target="view-shredder" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white hover:bg-neutral-900/60">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <span id="nav-shredder">Zero-Fill Shredder</span>
+                </button>
+
+                <!-- 8. Tips -->
                 <button data-target="view-tips" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white hover:bg-neutral-900/60">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
-                    <span id="nav-tips">Optimization Tips</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"></path></svg>
+                    <span id="nav-tips">SSD Health & Tips</span>
                 </button>
+
+                <!-- 9. Customization -->
                 <button data-target="view-customize" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white hover:bg-neutral-900/60">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                     <span id="nav-customize">Customization</span>
-                    <span class="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300">MOD</span>
                 </button>
+
+                <!-- 10. Settings -->
                 <button data-target="view-settings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold text-neutral-400 hover:text-white hover:bg-neutral-900/60">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                     <span id="nav-settings">Settings</span>
                 </button>
             </div>
@@ -185,22 +214,20 @@
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full accent-bg animate-ping"></span>
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400" id="labelAnalytics">Storage Breakdown</span>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400" id="labelAnalytics">Live Space Matrix</span>
                     </div>
-                    <span class="text-[10px] font-mono text-neutral-500" id="liveStatDrive">ALL DRIVES</span>
+                    <span class="text-[10px] font-mono text-neutral-500">ALL DISKS</span>
                 </div>
 
-                <!-- Donut Chart Canvas Container -->
-                <div class="relative w-full aspect-square max-h-[145px] flex items-center justify-center">
+                <div class="relative w-full aspect-square max-h-[135px] flex items-center justify-center">
                     <canvas id="sidebarDonutChart"></canvas>
                     <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                         <span class="text-xs font-black" id="donutCenterUsed">--</span>
-                        <span class="text-[9px] text-neutral-500 font-mono tracking-tighter">USED SPACE</span>
+                        <span class="text-[8px] text-neutral-500 font-mono tracking-tighter uppercase">Space Used</span>
                     </div>
                 </div>
 
-                <!-- Mini Legend -->
-                <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono border-t border-neutral-900 pt-2" id="sidebarLegend">
+                <div class="grid grid-cols-2 gap-1.5 text-[10px] font-mono border-t border-neutral-900 pt-2">
                     <div class="flex items-center gap-1.5 text-neutral-400">
                         <span class="w-2 h-2 rounded-full bg-white"></span>
                         <span class="truncate">Used</span>
@@ -214,62 +241,70 @@
                 </div>
             </div>
 
-            <!-- Admin / Status Footer -->
+            <!-- Admin status footer -->
             <div class="p-3 border-t border-oled-border flex items-center justify-between text-[11px] font-mono text-neutral-500">
                 <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500" id="adminStatusDot"></span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400" id="adminStatusDot"></span>
                     <span id="adminStatusLabel">Admin Mode</span>
                 </div>
-                <span class="text-[10px] opacity-75">v3.2.0</span>
+                <span class="text-[10px] opacity-75">v4.0 Titan</span>
             </div>
         </aside>
 
-        <!-- Right Content Area -->
+        <!-- Right Content Main Workspace -->
         <main class="flex-1 bg-black flex flex-col overflow-hidden">
             
-            <!-- Top Controls Bar -->
-            <div class="h-14 border-b border-oled-border flex items-center justify-between px-6 flex-shrink-0 bg-black/60 backdrop-blur-md">
+            <!-- Global Top Bar -->
+            <div class="h-14 border-b border-oled-border flex items-center justify-between px-6 flex-shrink-0 bg-black/70 backdrop-blur-md">
                 <div class="flex items-center gap-3">
                     <h1 class="text-base font-extrabold tracking-tight text-white" id="viewHeaderTitle">Dashboard</h1>
                     <span class="text-neutral-600">/</span>
-                    <span class="text-xs text-neutral-400" id="viewHeaderSub">Real-time disk metrics & overview</span>
+                    <span class="text-xs text-neutral-400" id="viewHeaderSub">Real-time disk metrics & S.M.A.R.T. health telemetry</span>
                 </div>
 
                 <div class="flex items-center gap-3">
-                    <!-- Global Language Selector -->
-                    <div class="relative">
-                        <select id="langSelect" class="bg-neutral-900 border border-oled-border text-xs font-semibold rounded-lg px-3 py-1.5 text-neutral-200 outline-none hover:border-neutral-700 transition cursor-pointer">
-                            <option value="en">English (US)</option>
-                            <option value="es">Español</option>
-                            <option value="de">Deutsch</option>
-                            <option value="fr">Français</option>
-                            <option value="ru">Русский</option>
-                            <option value="zh">简体中文</option>
-                            <option value="ja">日本語</option>
-                        </select>
+                    <!-- Export Report Dropdown -->
+                    <div class="relative flex items-center gap-1.5">
+                        <button id="btnExportCsv" class="px-3 py-1.5 bg-neutral-900 border border-oled-border hover:border-neutral-600 text-xs font-mono rounded-lg text-neutral-300 transition flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <span>Audit CSV</span>
+                        </button>
                     </div>
 
-                    <!-- Quick Refresh Button -->
-                    <button id="btnRefreshDrives" title="Refresh Drives" class="p-2 rounded-lg bg-neutral-900 border border-oled-border text-neutral-400 hover:text-white hover:border-neutral-600 transition">
+                    <!-- Language Switcher -->
+                    <select id="langSelect" class="bg-neutral-900 border border-oled-border text-xs font-semibold rounded-lg px-3 py-1.5 text-neutral-200 outline-none hover:border-neutral-700 transition cursor-pointer">
+                        <option value="en">English (US)</option>
+                        <option value="es">Español</option>
+                        <option value="de">Deutsch</option>
+                        <option value="fr">Français</option>
+                        <option value="ru">Русский</option>
+                        <option value="zh">简体中文</option>
+                        <option value="ja">日本語</option>
+                        <option value="pt">Português</option>
+                        <option value="it">Italiano</option>
+                        <option value="ko">한국어</option>
+                    </select>
+
+                    <button id="btnRefreshGlobal" title="Refresh Telemetry" class="p-2 rounded-lg bg-neutral-900 border border-oled-border text-neutral-400 hover:text-white hover:border-neutral-600 transition">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
                     </button>
                 </div>
             </div>
 
-            <!-- Views Container -->
+            <!-- Main Interactive Views -->
             <div class="flex-1 overflow-y-auto p-6 space-y-6">
 
-                <!-- 1. DASHBOARD VIEW -->
+                <!-- 1. DASHBOARD -->
                 <section id="view-dashboard" class="app-view space-y-6">
-                    <!-- Top Metric Cards -->
+                    <!-- Metric Cards -->
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <div class="bg-oled-card border border-oled-border rounded-xl p-4 shadow-oled-card flex flex-col justify-between">
                             <div class="flex items-center justify-between text-neutral-400 text-xs font-bold uppercase tracking-wider">
                                 <span id="labelTotalCap">Total Storage</span>
-                                <svg class="w-4 h-4 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect><line x1="6" y1="6" x2="6.01" y2="6"></line><line x1="6" y1="18" x2="6.01" y2="18"></line></svg>
+                                <svg class="w-4 h-4 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect></svg>
                             </div>
                             <div class="text-2xl font-black mt-2" id="metricTotal">-- GB</div>
-                            <div class="text-[10px] text-neutral-500 font-mono mt-1">Across all detected storage</div>
+                            <div class="text-[10px] text-neutral-500 font-mono mt-1">Across all detected controllers</div>
                         </div>
 
                         <div class="bg-oled-card border border-oled-border rounded-xl p-4 shadow-oled-card flex flex-col justify-between">
@@ -296,25 +331,61 @@
                                 <svg class="w-4 h-4 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                             </div>
                             <div class="text-2xl font-black mt-2 text-emerald-400 font-mono" id="metricCleaned">0.00 MB</div>
-                            <div class="text-[10px] text-neutral-500 font-mono mt-1">Via Disk Cleaner Suite</div>
+                            <div class="text-[10px] text-neutral-500 font-mono mt-1">Via Titanium Cleaner Suite</div>
                         </div>
                     </div>
 
-                    <!-- Drives List Section -->
-                    <div class="space-y-4">
+                    <!-- S.M.A.R.T. Health Telemetry Grid -->
+                    <div class="space-y-3">
                         <div class="flex items-center justify-between">
-                            <h2 class="text-sm font-extrabold uppercase tracking-wider text-neutral-400" id="hdrDrives">Connected Drives & Partitions</h2>
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                                <span>S.M.A.R.T. SSD / NVMe Health Telemetry</span>
+                            </h2>
+                            <span class="text-[10px] font-mono text-neutral-500">CIM Physical Controller Status</span>
+                        </div>
+                        <div id="smartGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Injected -->
+                        </div>
+                    </div>
+
+                    <!-- Active Drives Grid -->
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400" id="hdrDrives">Active Drives & Partitions</h2>
                             <span class="text-xs text-neutral-500 font-mono" id="drivesCount">0 Drives</span>
                         </div>
-
-                        <!-- Dynamic Drive Grid -->
                         <div id="drivesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                            <!-- Injected by JS -->
+                            <!-- Injected -->
                         </div>
                     </div>
                 </section>
 
-                <!-- 2. SCANNER VIEW -->
+                <!-- 2. INTERACTIVE TREEMAP (WizTree / SpaceSniffer style) -->
+                <section id="view-treemap" class="app-view hidden space-y-4">
+                    <div class="bg-oled-card border border-oled-border rounded-xl p-4 shadow-oled-card flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-extrabold uppercase text-neutral-400">Path:</span>
+                            <span class="text-xs font-mono text-white" id="treemapCurrentPath">C:\</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="btnTreemapZoomOut" class="px-3 py-1.5 bg-neutral-900 border border-oled-border text-xs font-semibold rounded-lg hover:bg-neutral-800 transition">
+                                &larr; Back
+                            </button>
+                            <button id="btnTreemapRescan" class="px-4 py-1.5 bg-white text-black font-extrabold text-xs rounded-lg hover:bg-neutral-200 transition">
+                                Scan & Render Treemap
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Visual Treemap Canvas Map Container -->
+                    <div id="treemapContainer" class="relative w-full h-[600px] bg-neutral-950 border border-oled-border rounded-xl overflow-hidden shadow-oled-card">
+                        <!-- Rendered rectangular nodes -->
+                        <div id="treemapCanvas" class="relative w-full h-full"></div>
+                    </div>
+                </section>
+
+                <!-- 3. DEEP SCANNER & STALE FILES -->
                 <section id="view-scanner" class="app-view hidden space-y-6">
                     <div class="bg-oled-card border border-oled-border rounded-xl p-5 shadow-oled-card space-y-4">
                         <div class="flex flex-col md:flex-row gap-3">
@@ -331,37 +402,34 @@
                             </button>
                         </div>
 
-                        <!-- Scan Options Filters -->
                         <div class="flex flex-wrap items-center gap-4 pt-2 border-t border-neutral-900 text-xs text-neutral-400">
                             <label class="flex items-center gap-2 cursor-pointer">
                                 <input type="checkbox" id="chkSkipSystem" checked class="rounded bg-neutral-900 border-neutral-700 text-white accent-white" />
-                                <span>Skip protected OS folders</span>
+                                <span>Skip protected OS metadata ($RECYCLE.BIN, WinSxS)</span>
                             </label>
                             <div class="flex items-center gap-2 ml-auto">
                                 <span>Max Depth:</span>
                                 <select id="selMaxDepth" class="bg-neutral-900 border border-oled-border text-xs rounded px-2 py-1 outline-none text-neutral-200">
                                     <option value="5">5 Levels (Fast)</option>
                                     <option value="10" selected>10 Levels (Standard)</option>
-                                    <option value="20">20 Levels (Deepest)</option>
+                                    <option value="20">20 Levels (Exhaustive)</option>
                                 </select>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Scanning Spinner Status -->
+                    <!-- Status Box -->
                     <div id="scanStatusBox" class="hidden bg-oled-card border border-oled-border rounded-xl p-8 text-center space-y-3">
                         <div class="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin mx-auto"></div>
-                        <div class="text-sm font-bold text-white" id="scanStatusText">Scanning filesystem tree...</div>
+                        <div class="text-sm font-bold text-white" id="scanStatusText">Scanning directory structure...</div>
                         <div class="text-xs font-mono text-neutral-500" id="scanStatusPath">C:\...</div>
                     </div>
 
-                    <!-- Results Dashboard (Hidden until scan complete) -->
+                    <!-- Scan Results -->
                     <div id="scanResultsContainer" class="hidden space-y-6">
-                        
-                        <!-- Top Summary Metric Cards -->
                         <div class="grid grid-cols-3 gap-4">
                             <div class="bg-oled-card border border-oled-border rounded-xl p-4 text-center">
-                                <div class="text-[10px] font-mono uppercase text-neutral-500">Scanned Size</div>
+                                <div class="text-[10px] font-mono uppercase text-neutral-500">Scanned Capacity</div>
                                 <div class="text-xl font-black mt-1" id="resScannedSize">0 B</div>
                             </div>
                             <div class="bg-oled-card border border-oled-border rounded-xl p-4 text-center">
@@ -376,20 +444,41 @@
 
                         <!-- Charts Row -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- File Type Distribution -->
                             <div class="bg-oled-card border border-oled-border rounded-xl p-5 shadow-oled-card flex flex-col justify-between">
                                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400 mb-4">File Type Breakdown</h3>
                                 <div class="relative h-64 flex items-center justify-center">
                                     <canvas id="fileTypesBarChart"></canvas>
                                 </div>
                             </div>
-
-                            <!-- Largest Folders -->
                             <div class="bg-oled-card border border-oled-border rounded-xl p-5 shadow-oled-card flex flex-col justify-between">
                                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400 mb-4">Subdirectory Distribution</h3>
                                 <div class="relative h-64 flex items-center justify-center">
                                     <canvas id="folderPieChart"></canvas>
                                 </div>
+                            </div>
+                        </div>
+
+                        <!-- Stale / Ghost Files Filter Section -->
+                        <div class="bg-oled-card border border-amber-500/20 rounded-xl p-5 shadow-oled-card space-y-3">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-white" id="staleFilesTitle">Ghost / Stale Files (>180 Days Inactive)</h3>
+                                </div>
+                                <span class="text-[10px] font-mono text-neutral-500">Files &gt;50MB untouched for 6+ months</span>
+                            </div>
+                            <div class="overflow-x-auto max-h-56 overflow-y-auto border border-neutral-900 rounded-lg">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-neutral-950 text-neutral-400 uppercase font-mono text-[10px] sticky top-0 border-b border-neutral-900">
+                                        <tr>
+                                            <th class="p-2.5">File Name</th>
+                                            <th class="p-2.5">Size</th>
+                                            <th class="p-2.5">Days Inactive</th>
+                                            <th class="p-2.5 text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="staleFilesTableBody" class="divide-y divide-neutral-900 font-mono text-neutral-300"></tbody>
+                                </table>
                             </div>
                         </div>
 
@@ -409,8 +498,80 @@
                                             <th class="p-3 text-right">Actions</th>
                                         </tr>
                                     </thead>
-                                    <tbody id="topFilesTableBody" class="divide-y divide-neutral-900 font-mono text-neutral-300">
-                                        <!-- Injected -->
+                                    <tbody id="topFilesTableBody" class="divide-y divide-neutral-900 font-mono text-neutral-300"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. DUPLICATE FINDER -->
+                <section id="view-duplicates" class="app-view hidden space-y-6">
+                    <div class="bg-oled-card border border-oled-border rounded-xl p-5 shadow-oled-card flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base font-black">Rapid Hash Duplicate Identifier</h2>
+                            <p class="text-xs text-neutral-400 mt-0.5">Scans using MD5 64KB byte chunking to spot exact duplicate downloads, isos, videos, and backups.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <input type="text" id="inputDupPath" value="C:\Users" class="bg-black border border-oled-border text-xs font-mono rounded-lg px-3 py-2 text-white outline-none w-56" />
+                            <button id="btnRunDuplicates" class="px-5 py-2.5 bg-white text-black font-extrabold rounded-lg text-xs hover:bg-neutral-200 transition shadow-button-glow">
+                                Scan For Duplicates
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Duplicate Results Box -->
+                    <div id="duplicateResults" class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold uppercase text-neutral-400">Duplicate Groups Found</span>
+                            <span class="text-xs font-mono text-rose-400 font-bold" id="dupWastedSpace">0 B Recoverable</span>
+                        </div>
+                        <div id="duplicateList" class="space-y-3">
+                            <div class="p-8 text-center text-xs text-neutral-500 font-mono bg-oled-card border border-oled-border rounded-xl">
+                                Click "Scan For Duplicates" to analyze redundant copies.
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 5. WHAT'S EATING MY SPACE? (SNAPSHOTS) -->
+                <section id="view-snapshots" class="app-view hidden space-y-6">
+                    <div class="bg-oled-card border border-oled-border rounded-xl p-5 shadow-oled-card flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base font-black">Historical Storage Comparison & Diff Engine</h2>
+                            <p class="text-xs text-neutral-400 mt-0.5">Take snapshots of your scan to see exactly which subdirectories grew (+GB) or shrank over time.</p>
+                        </div>
+                        <button id="btnTakeSnapshot" class="px-5 py-2.5 bg-white text-black font-extrabold rounded-lg text-xs hover:bg-neutral-200 transition shadow-button-glow">
+                            + Take New Snapshot
+                        </button>
+                    </div>
+
+                    <!-- Snapshots List & Compare View -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- Saved Snapshots -->
+                        <div class="bg-oled-card border border-oled-border rounded-xl p-4 space-y-3">
+                            <h3 class="text-xs font-extrabold uppercase text-neutral-400">Stored Snapshots</h3>
+                            <div id="snapshotList" class="space-y-2 max-h-80 overflow-y-auto"></div>
+                        </div>
+
+                        <!-- Diff Results -->
+                        <div class="md:col-span-2 bg-oled-card border border-oled-border rounded-xl p-5 space-y-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-xs font-extrabold uppercase text-neutral-400">Directory Growth Delta Analysis</h3>
+                                <span class="text-xs font-mono" id="snapDiffSummary">Select a snapshot to compare</span>
+                            </div>
+                            <div class="overflow-x-auto max-h-80 overflow-y-auto border border-neutral-900 rounded-lg">
+                                <table class="w-full text-left text-xs">
+                                    <thead class="bg-neutral-950 text-neutral-400 uppercase font-mono text-[10px]">
+                                        <tr>
+                                            <th class="p-2.5">Folder</th>
+                                            <th class="p-2.5">Previous</th>
+                                            <th class="p-2.5">Current</th>
+                                            <th class="p-2.5 text-right">Growth / Change</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="snapshotDiffTableBody" class="divide-y divide-neutral-900 font-mono text-neutral-300">
+                                        <tr><td colspan="4" class="p-6 text-center text-neutral-500">No snapshot comparison active.</td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -418,12 +579,12 @@
                     </div>
                 </section>
 
-                <!-- 3. CLEANER VIEW -->
+                <!-- 6. CLEANER SUITE -->
                 <section id="view-cleaner" class="app-view hidden space-y-6">
                     <div class="border border-oled-border rounded-xl p-6 bg-oled-card shadow-oled-card flex items-center justify-between">
                         <div>
-                            <h2 class="text-lg font-black tracking-tight" id="hdrCleanerTitle">System Junk & Cache Cleaner</h2>
-                            <p class="text-xs text-neutral-400 mt-1 max-w-xl" id="hdrCleanerSub">Safely purge temporary files, application logs, browser caches, and Windows prefetch residue to instantly recover gigabytes of storage.</p>
+                            <h2 class="text-lg font-black tracking-tight">System, Developer & Cache Purge Suite</h2>
+                            <p class="text-xs text-neutral-400 mt-1 max-w-xl">Safely purge temporary files, developer build artifacts (node_modules/pip/cargo), crash dumps, and browser caches.</p>
                         </div>
                         <button id="btnCleanAll" class="px-6 py-3 bg-white text-black font-extrabold rounded-lg text-xs hover:bg-neutral-200 transition shadow-button-glow flex items-center gap-2">
                             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
@@ -431,18 +592,16 @@
                         </button>
                     </div>
 
-                    <!-- Cleaner Cards Grid -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        
-                        <!-- Card 1: Temp -->
+                        <!-- Temp Files -->
                         <div class="bg-oled-card border border-oled-border rounded-xl p-5 shadow-oled-card flex flex-col justify-between hover:border-neutral-700 transition">
                             <div class="space-y-3">
                                 <div class="w-10 h-10 rounded-lg bg-neutral-900 flex items-center justify-center border border-neutral-800">
-                                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path></svg>
                                 </div>
                                 <div>
-                                    <h3 class="text-sm font-extrabold text-white" id="cardTempTitle">Windows Temp Files</h3>
-                                    <p class="text-[11px] text-neutral-400 mt-1">Application build caches, installer leftovers, and %TEMP% directory.</p>
+                                    <h3 class="text-sm font-extrabold text-white">Windows Temp</h3>
+                                    <p class="text-[11px] text-neutral-400 mt-1">Installer logs and %TEMP% directory.</p>
                                 </div>
                             </div>
                             <div class="mt-6 pt-4 border-t border-neutral-900 flex items-center justify-between">
@@ -454,97 +613,108 @@
                             </div>
                         </div>
 
-                        <!-- Card 2: Cache -->
+                        <!-- Developer Caches -->
                         <div class="bg-oled-card border border-oled-border rounded-xl p-5 shadow-oled-card flex flex-col justify-between hover:border-neutral-700 transition">
                             <div class="space-y-3">
                                 <div class="w-10 h-10 rounded-lg bg-neutral-900 flex items-center justify-center border border-neutral-800">
-                                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
                                 </div>
                                 <div>
-                                    <h3 class="text-sm font-extrabold text-white" id="cardCacheTitle">Browser Cache</h3>
-                                    <p class="text-[11px] text-neutral-400 mt-1">Chrome, Edge, Brave and Chromium web page rendering caches.</p>
+                                    <h3 class="text-sm font-extrabold text-white">Developer Caches</h3>
+                                    <p class="text-[11px] text-neutral-400 mt-1">npm-cache, pip cache, Cargo registry, Gradle.</p>
                                 </div>
                             </div>
                             <div class="mt-6 pt-4 border-t border-neutral-900 flex items-center justify-between">
                                 <div>
-                                    <span class="text-lg font-black font-mono" id="cleanerCacheSize">Calculating...</span>
-                                    <div class="text-[9px] text-neutral-500 font-mono" id="cleanerCacheCount">0 files</div>
+                                    <span class="text-lg font-black font-mono" id="cleanerDevSize">Calculating...</span>
+                                    <div class="text-[9px] text-neutral-500 font-mono" id="cleanerDevCount">0 files</div>
                                 </div>
-                                <button id="btnCleanCache" class="px-3.5 py-2 bg-neutral-900 border border-neutral-700 hover:bg-white hover:text-black font-bold text-xs rounded-lg transition">Clean</button>
+                                <button id="btnCleanDev" class="px-3.5 py-2 bg-neutral-900 border border-neutral-700 hover:bg-white hover:text-black font-bold text-xs rounded-lg transition">Clean</button>
                             </div>
                         </div>
 
-                        <!-- Card 3: Prefetch -->
+                        <!-- System Dumps & Delivery Optimization -->
                         <div class="bg-oled-card border border-oled-border rounded-xl p-5 shadow-oled-card flex flex-col justify-between hover:border-neutral-700 transition">
                             <div class="space-y-3">
                                 <div class="w-10 h-10 rounded-lg bg-neutral-900 flex items-center justify-center border border-neutral-800">
-                                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line></svg>
                                 </div>
                                 <div>
-                                    <h3 class="text-sm font-extrabold text-white" id="cardPrefetchTitle">Windows Prefetch</h3>
-                                    <p class="text-[11px] text-neutral-400 mt-1">Cached application launch history stored in C:\Windows\Prefetch.</p>
+                                    <h3 class="text-sm font-extrabold text-white">Crash Dumps & Updates</h3>
+                                    <p class="text-[11px] text-neutral-400 mt-1">Minidumps and Delivery Optimization.</p>
                                 </div>
                             </div>
                             <div class="mt-6 pt-4 border-t border-neutral-900 flex items-center justify-between">
                                 <div>
-                                    <span class="text-lg font-black font-mono" id="cleanerPrefetchSize">Calculating...</span>
-                                    <div class="text-[9px] text-neutral-500 font-mono" id="cleanerPrefetchCount">0 files</div>
+                                    <span class="text-lg font-black font-mono" id="cleanerDumpSize">Calculating...</span>
+                                    <div class="text-[9px] text-neutral-500 font-mono" id="cleanerDumpCount">0 files</div>
                                 </div>
-                                <button id="btnCleanPrefetch" class="px-3.5 py-2 bg-neutral-900 border border-neutral-700 hover:bg-white hover:text-black font-bold text-xs rounded-lg transition">Clean</button>
+                                <button id="btnCleanDumps" class="px-3.5 py-2 bg-neutral-900 border border-neutral-700 hover:bg-white hover:text-black font-bold text-xs rounded-lg transition">Clean</button>
                             </div>
                         </div>
-
                     </div>
                 </section>
 
-                <!-- 4. TIPS VIEW -->
+                <!-- 7. SECURE ZERO-FILL FILE SHREDDER -->
+                <section id="view-shredder" class="app-view hidden space-y-6">
+                    <div class="border border-oled-border rounded-xl p-6 bg-oled-card shadow-oled-card flex flex-col md:flex-row items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-base font-black">Zero-Fill Irreversible File Shredder</h2>
+                            <p class="text-xs text-neutral-400 mt-1 max-w-xl">Overwrites the physical disk sector byte-by-byte with binary zeros (0x00) before unlinking, making forensic recovery mathematically impossible.</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button id="btnBrowseShredFile" class="px-5 py-2.5 bg-neutral-900 border border-oled-border hover:bg-neutral-800 text-xs font-bold rounded-lg transition">
+                                Browse File To Wipe...
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="shredTargetBox" class="bg-oled-card border border-dashed border-neutral-800 rounded-xl p-10 text-center space-y-4">
+                        <div class="w-12 h-12 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center mx-auto text-neutral-400">
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        </div>
+                        <div class="space-y-1">
+                            <div class="text-sm font-bold text-white" id="shredFileName">No file selected for wiping</div>
+                            <div class="text-xs font-mono text-neutral-500" id="shredFilePath">Select any large confidential file to zero-fill wipe</div>
+                        </div>
+                        <button id="btnConfirmShred" disabled class="px-6 py-2.5 bg-rose-600 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-rose-500 text-white font-extrabold text-xs rounded-lg transition">
+                            Confirm Zero-Fill Shred
+                        </button>
+                    </div>
+                </section>
+
+                <!-- 8. SSD HEALTH & TIPS -->
                 <section id="view-tips" class="app-view hidden space-y-6">
                     <div class="border border-oled-border rounded-xl p-5 bg-oled-card shadow-oled-card">
-                        <h2 class="text-base font-black" id="hdrTipsTitle">Storage Optimization & Disk Health Rules</h2>
-                        <p class="text-xs text-neutral-400 mt-1">Keep your Solid State Drives (NVMe/SATA SSDs) running at peak performance.</p>
+                        <h2 class="text-base font-black">Solid State Drive Longevity Guidelines</h2>
+                        <p class="text-xs text-neutral-400 mt-1">Maintain peak read/write IOPS throughput and prevent NAND cell wear.</p>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div class="bg-oled-card border border-oled-border rounded-xl p-5 space-y-2">
                             <div class="flex items-center gap-2 text-white font-extrabold text-sm">
                                 <span class="w-6 h-6 rounded-full bg-neutral-900 flex items-center justify-center font-mono text-xs border border-neutral-800">1</span>
-                                <span>Maintain 15-20% SSD Free Space</span>
+                                <span>Maintain 15-20% Over-Provisioning</span>
                             </div>
-                            <p class="text-xs text-neutral-400 leading-relaxed">SSDs use SLC-caching and wear leveling. When full, write amplification degrades drive longevity and slows sequential transfer rates.</p>
+                            <p class="text-xs text-neutral-400 leading-relaxed">SSD controller garbage collection algorithms require unallocated free blocks to perform wear leveling and reduce write amplification.</p>
                         </div>
 
                         <div class="bg-oled-card border border-oled-border rounded-xl p-5 space-y-2">
                             <div class="flex items-center gap-2 text-white font-extrabold text-sm">
                                 <span class="w-6 h-6 rounded-full bg-neutral-900 flex items-center justify-center font-mono text-xs border border-neutral-800">2</span>
-                                <span>Inspect Downloads & User Folders</span>
+                                <span>Inspect Node Modules & Docker Volumes</span>
                             </div>
-                            <p class="text-xs text-neutral-400 leading-relaxed">Setup binaries (.exe, .msi, .iso) typically accumulate in User Downloads. Regular weekly archiving frees up dozens of GBs.</p>
-                        </div>
-
-                        <div class="bg-oled-card border border-oled-border rounded-xl p-5 space-y-2">
-                            <div class="flex items-center gap-2 text-white font-extrabold text-sm">
-                                <span class="w-6 h-6 rounded-full bg-neutral-900 flex items-center justify-center font-mono text-xs border border-neutral-800">3</span>
-                                <span>Enable CompactOS Compression</span>
-                            </div>
-                            <p class="text-xs text-neutral-400 leading-relaxed">Windows 10/11 includes transparent OS file compression that can save 4–8 GB without measurable CPU overhead on modern systems.</p>
-                        </div>
-
-                        <div class="bg-oled-card border border-oled-border rounded-xl p-5 space-y-2">
-                            <div class="flex items-center gap-2 text-white font-extrabold text-sm">
-                                <span class="w-6 h-6 rounded-full bg-neutral-900 flex items-center justify-center font-mono text-xs border border-neutral-800">4</span>
-                                <span>Clean Outdated Hibernation Data</span>
-                            </div>
-                            <p class="text-xs text-neutral-400 leading-relaxed">If you use a desktop PC without battery needs, resizing or disabling hiberfil.sys frees RAM-equivalent space instantly.</p>
+                            <p class="text-xs text-neutral-400 leading-relaxed">Unused npm packages and Docker container overlay2 layers often consume 40+ GB without appearing in traditional user document folders.</p>
                         </div>
                     </div>
                 </section>
 
-                <!-- 5. CUSTOMIZATION VIEW (NEW!) -->
+                <!-- 9. CUSTOMIZATION -->
                 <section id="view-customize" class="app-view hidden space-y-6">
                     <div class="border border-oled-border rounded-xl p-5 bg-oled-card shadow-oled-card flex items-center justify-between">
                         <div>
-                            <h2 class="text-base font-black">Interface Appearance & Engine Customizer</h2>
-                            <p class="text-xs text-neutral-400 mt-1">Switch typography, accent glows, and OLED black levels to match your exact hardware setup.</p>
+                            <h2 class="text-base font-black">Visual Engine & Typography Studio</h2>
+                            <p class="text-xs text-neutral-400 mt-1">Customize fonts, glow accents, and OLED pitch-black contrast.</p>
                         </div>
                         <button id="btnResetStyles" class="px-4 py-2 bg-neutral-900 border border-neutral-700 hover:bg-neutral-800 text-xs font-bold rounded-lg transition">
                             Reset Defaults
@@ -552,8 +722,7 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        
-                        <!-- Font Selection -->
+                        <!-- Fonts -->
                         <div class="bg-oled-card border border-oled-border rounded-xl p-5 space-y-4">
                             <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400">Typography Font Family</h3>
                             <div class="grid grid-cols-2 gap-2.5" id="fontPickerGrid">
@@ -579,12 +748,12 @@
                                 </button>
                                 <button data-font="'Fira Code'" class="font-btn p-3 rounded-lg border border-neutral-800 bg-black text-left hover:border-neutral-600 transition" style="font-family: 'Fira Code', monospace;">
                                     <div class="font-bold text-xs">Fira Code</div>
-                                    <div class="text-[10px] text-neutral-500 font-mono">Technical Terminal</div>
+                                    <div class="text-[10px] text-neutral-500 font-mono">Terminal Style</div>
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Accent Color & Highlights -->
+                        <!-- Accent Colors -->
                         <div class="bg-oled-card border border-oled-border rounded-xl p-5 space-y-4">
                             <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400">Accent Glow & Highlights</h3>
                             <div class="grid grid-cols-3 gap-3" id="colorPickerGrid">
@@ -614,53 +783,25 @@
                                 </button>
                             </div>
                         </div>
-
                     </div>
                 </section>
 
-                <!-- 6. SETTINGS VIEW -->
+                <!-- 10. SETTINGS -->
                 <section id="view-settings" class="app-view hidden space-y-6">
                     <div class="border border-oled-border rounded-xl p-5 bg-oled-card shadow-oled-card space-y-6">
-                        
-                        <!-- Update Checker Component -->
                         <div class="flex items-center justify-between pb-6 border-b border-neutral-900">
                             <div>
                                 <h3 class="text-sm font-extrabold text-white">Software Updates</h3>
-                                <p class="text-xs text-neutral-400 mt-0.5" id="updateStatusMsg">Disk Analyzer Pro v3.2.0 is currently installed.</p>
+                                <p class="text-xs text-neutral-400 mt-0.5" id="updateStatusMsg">Disk Analyzer Pro v4.0.0 Titanium Edition is active.</p>
                             </div>
                             <button id="btnCheckUpdate" class="px-4 py-2 bg-white text-black font-extrabold rounded-lg text-xs hover:bg-neutral-200 transition shadow-button-glow">
                                 Check for Updates
                             </button>
                         </div>
-
-                        <!-- Scan Behavior -->
-                        <div class="space-y-3 pb-6 border-b border-neutral-900">
-                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-neutral-400">Scan & Performance Preferences</h3>
-                            <div class="space-y-2 text-xs">
-                                <label class="flex items-center justify-between p-3 rounded-lg bg-black border border-oled-border cursor-pointer">
-                                    <div>
-                                        <div class="font-bold">Auto-detect connected USB/External drives</div>
-                                        <div class="text-neutral-500 text-[11px]">Periodically scans for mount/unmount drive events</div>
-                                    </div>
-                                    <input type="checkbox" checked class="rounded bg-neutral-900 border-neutral-700 text-white accent-white" />
-                                </label>
-                                <label class="flex items-center justify-between p-3 rounded-lg bg-black border border-oled-border cursor-pointer">
-                                    <div>
-                                        <div class="font-bold">High Precision Byte Counts</div>
-                                        <div class="text-neutral-500 text-[11px]">Computes exact sizes using 1024 binary boundaries (GiB/MiB)</div>
-                                    </div>
-                                    <input type="checkbox" checked class="rounded bg-neutral-900 border-neutral-700 text-white accent-white" />
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- System Diagnostics Info -->
                         <div class="space-y-2 text-xs font-mono text-neutral-500">
-                            <div>Platform: Electron / Windows NT Architecture</div>
-                            <div>Build Edition: 3.2.0 Pro OLED Tailored</div>
-                            <div>Storage Engine: Win32 Logical Disk CIM Native</div>
+                            <div>Release: Titanium v4.0.0 (WizTree / SpaceSniffer Engine + SMART S.M.A.R.T.)</div>
+                            <div>Storage Engine: CIM Logical Disk / Physical Disk IO Driver</div>
                         </div>
-
                     </div>
                 </section>
 

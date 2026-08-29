@@ -1,492 +1,148 @@
-# 🎉 Disk Analyzer Pro v3.1 - Black & White Edition
+<div align="center">
 
-**Release Date:** August 29, 2026  
-**Version:** 3.1.0  
-**Edition:** Black & White Modern with Cleaner & Tips
+# ⚡ Disk Analyzer Pro Titanium (v4.0)
 
-Professional disk space analyzer with modern black & white design, shadows, cleaning tools, and maintenance tips.
+<p align="center">
+  <strong>Next-Gen NVMe/SSD Storage Analyzer, Visual Treemap, Hash Duplicate Finder & Forensic Optimization Suite for Windows</strong>
+</p>
 
----
+[![Version](https://img.shields.io/badge/version-4.0.0--titanium-white.svg?style=for-the-badge&logo=electron)](https://github.com)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-black.svg?style=for-the-badge&logo=windows)](https://github.com)
+[![UI](https://img.shields.io/badge/UI-Tailwind%20CSS%20OLED%20Black-000000.svg?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com)
+[![License](https://img.shields.io/badge/license-MIT-lightgrey.svg?style=for-the-badge)](LICENSE)
 
-## ✨ What's New in v3.1
+<br/>
 
-### 🎨 Black & White Modern Design
-- **Professional shadows** - Elevated cards with beautiful depth
-- **Bold typography** - Black weight fonts (900) for maximum impact
-- **Clean aesthetic** - Pure black & white with gray accents
-- **Smooth animations** - Hover effects and transitions
-- **Modern spacing** - Professional padding and gaps
-
-### 🧹 NEW: Disk Cleaner
-Clean up space safely with one click:
-- **Windows Temp** (100-500 MB)
-- **Browser Cache** (50-1000 MB) - Chrome, Firefox, Edge, Safari
-- **Prefetch Files** (20-100 MB)
-- **Cleanup Summary** - Track cleaned space
-- **Safe Deletion** - No system damage
-
-### 💡 NEW: Maintenance Tips
-7 professional tips to keep your disk healthy:
-1. Clean Temporary Files Regularly
-2. Delete Duplicate Files
-3. Archive Old Files
-4. Manage Downloads Folder
-5. Use External Storage
-6. Uninstall Unused Applications
-7. Optimize Video Storage
-
-Plus **Pro Tips** section with best practices!
-
-### 📊 Enhanced Visual Design
-- **Shadow System**: soft → card → elevated
-- **Drive Cards**: Modern with hover effects
-- **Sidebar Analytics**: Enhanced contrast
-- **Charts**: Cleaner color schemes
-- **Buttons**: Bold black/white design
+</div>
 
 ---
 
-## 🚀 Features
+## 📖 Overview
 
-### Dashboard
-- ✅ Auto-detect all drives (C:, D:, E:, F:)
-- ✅ Visual usage bars with percentages
-- ✅ Drive types: Local, Removable, Network, CD, RAM
-- ✅ Click to scan any drive
-- ✅ Quick statistics cards
-
-### Scanner
-- ✅ Deep folder scanning (up to 20 levels)
-- ✅ File type breakdown with charts
-- ✅ Top 100 largest files
-- ✅ Real-time progress tracking
-- ✅ Filter by name, type, size
-- ✅ Sort by size/count/name
-- ✅ Open files in Explorer
-- ✅ Export results as JSON
-
-### Cleaner (NEW)
-- ✅ Windows Temp cleaner
-- ✅ Browser cache cleaner
-- ✅ Prefetch files cleaner
-- ✅ Size calculation
-- ✅ Safe deletion
-- ✅ Batch cleanup
-- ✅ Session tracking
-
-### Tips (NEW)
-- ✅ 7 actionable maintenance tips
-- ✅ Priority badges (High/Medium)
-- ✅ Frequency indicators
-- ✅ Pro tips section
-- ✅ Best practices guide
-
-### Analytics
-- ✅ Sidebar widget with live chart
-- ✅ Top 5 file types visualization
-- ✅ Files, folders, size stats
-- ✅ Color-coded legend
-- ✅ Auto-updates after scan
-
-### Settings
-- ✅ Dark/Light/Auto themes
-- ✅ Scan depth control (5-20 levels)
-- ✅ Auto-refresh drives
-- ✅ 10 languages support
-- ✅ About information
+**Disk Analyzer Pro Titanium v4.0** is an enterprise-grade desktop storage inspection and maintenance suite built for modern Windows machines. Designed with a pure pitch-black **OLED aesthetic**, zero-bloat **Tailwind CSS**, and direct **Windows CIM & WMI low-level telemetry**, it helps you reclaim tens of gigabytes of disk space and monitor NVMe/SSD drive health.
 
 ---
 
-## 📦 Installation
+## ✨ Killer Features
 
-### Requirements
-- **OS:** Windows 10/11 (64-bit)
-- **Node.js:** 18+ ([Download](https://nodejs.org))
-- **Disk Space:** 150 MB
-- **Admin Rights:** Recommended for full access
+### 🗺️ 1. Interactive SpaceSniffer / WizTree Visual Treemap
+- Proportionally sized rectangular interactive blocks corresponding to file/folder gigabytes.
+- Click to drill down / zoom into any directory hierarchy in real time.
+- Direct integration to reveal items in Windows Explorer.
 
-### Quick Start
+### 🔍 2. Rapid MD5 Hash Duplicate Finder
+- Rapid partial-chunk hashing (64KB headers) to swiftly pinpoint identical large files, duplicate movies, downloads, and redundant ISO backups.
+- One-click duplicate elimination while preserving your primary master file.
 
-1. **Create a folder**
+### 🕒 3. "What's Eating My Space?" Snapshot Comparison
+- Take instantaneous snapshots of your entire disk state.
+- Run diff checks across different dates to discover which hidden cache or app consumed storage (`+14.2 GB in AppData\Local\...`).
+
+### 🌡️ 4. S.M.A.R.T. SSD & NVMe Health Telemetry
+- Reads real-time hardware metrics via `Get-PhysicalDisk` and CIM controllers:
+  - **Drive Life & Wear Level** (`98% Health`)
+  - **Live Operating Temperature** (`34°C`)
+  - **Estimated TBW (Terabytes Written)**
+
+### ⏱️ 5. Ghost / Stale Files Identifier
+- Surfaces large files (>50MB) that haven't been accessed for **over 180 days**, exposing forgotten game installers, old virtual machines, and screen recordings.
+
+### ⚡ 6. Developer & System Cache Purge Suite
+- **Developer Caches:** One-click purge for `node_modules`, `npm-cache`, Python `pip` cache, Rust `cargo` registry, and Gradle caches.
+- **System Caches:** Cleans BSOD crash minidumps (`C:\Windows\Minidump`), Delivery Optimization cache, and Windows `%TEMP%`.
+
+### 🔒 7. Military Zero-Fill Secure File Shredder
+- Overwrites physical sectors with binary zeros (`0x00`) before unlinking, preventing forensic file recovery.
+
+### 🎛️ 8. Live Customization Studio
+- **6 Modern Typefaces:** *Inter, Plus Jakarta Sans, Outfit, Montserrat, JetBrains Mono, Fira Code*.
+- **6 Accent Glow Themes:** *Pure White, Cyber Sky, Neon Violet, Emerald, Crimson, Amber Gold*.
+
+### 🌍 9. 10 Global Languages
+- 🇺🇸 English, 🇪🇸 Español, 🇩🇪 Deutsch, 🇫🇷 Français, 🇷🇺 Русский, 🇨🇳 简体中文, 🇯🇵 日本語, 🇧🇷 Português, 🇮🇹 Italiano, 🇰🇷 한국어.
+
+### 📑 10. Audit Report Exporter
+- One-click export to CSV & JSON for IT inventory storage audits.
+
+---
+
+## 📸 Architecture & Tech Stack
+
+```
+Disk Analyzer Pro Titanium
+├── Frontend: Electron + HTML5 Canvas + Tailwind CSS (OLED Theme)
+├── Visualizations: Chart.js + Custom Dynamic Treemap Squarifier Engine
+├── Backend: Node.js IPC + Crypto Hashing (MD5 Chunk Streamer)
+└── Low-Level OS: PowerShell CIM (Win32_LogicalDisk & MSStorageDriver Telemetry)
+```
+
+---
+
+## 🚀 Quick Start & Installation
+
+### Prerequisites
+- Windows 10 or Windows 11 (64-bit)
+- [Node.js](https://nodejs.org) (v18.0.0 or higher recommended)
+
+### Setup Steps
+
+1. **Clone or Download the Repository:**
+   ```bash
+   git clone https://github.com/your-username/disk-analyzer-pro.git
+   cd disk-analyzer-pro
    ```
-   C:\DiskAnalyzerPro-v3.1\
+
+2. **Install Dependencies:**
+   ```bash
+   npm install
    ```
 
-2. **Extract all files** to this folder:
-   ```
-   disk-analyzer-v3.1/
-   ├── package.json
-   ├── main.js
-   ├── preload.js
-   ├── index.html
-   ├── app.js
-   ├── translations.js
-   ├── start-admin.ps1
-   └── README.md
-   ```
+3. **Launch with Administrator Privileges:**
+   - **Option A (PowerShell script):** Right-click `start-admin.ps1` $\rightarrow$ **Run with PowerShell**
+   - **Option B (Terminal):** Open Command Prompt / PowerShell as Administrator and run:
+     ```bash
+     npm start
+     ```
 
-3. **Install Node.js** (if not installed)
-   - Download from https://nodejs.org
-   - Choose LTS version
-   - Install with default settings
-   - Restart your computer
+---
 
-4. **Run the app**
-   - Right-click `start-admin.ps1`
-   - Select **"Run with PowerShell"**
-   - Click **"Yes"** for admin privileges
-   - First run installs dependencies (1-2 minutes)
-   - App launches automatically
+## 🛠️ Building Standalone Executables (.exe / Portable)
 
-### Building Executable (Optional)
-
-To create a standalone `.exe` installer:
+To generate a standalone Windows installer or portable `.exe`:
 
 ```bash
-# Open Command Prompt in app folder
-cd C:\DiskAnalyzerPro-v3.1
-
-# Install dependencies (first time only)
-npm install
-
-# Build Windows installer
 npm run build
-
-# Or build portable version
-npm run build-portable
 ```
 
-The installer will be in the `dist/` folder.
+The output binary will be saved in the `dist/` directory:
+- `dist/Disk Analyzer Pro Ultimate Setup 4.0.0.exe` (NSIS Installer)
+- `dist/win-unpacked/` (Standalone Portable Folder)
 
 ---
 
-## 🎯 How to Use
+## 📁 Repository Structure
 
-### 1. Dashboard
-- **View all drives** with usage bars
-- **Click any drive** to scan it
-- **See quick stats** after scanning
-
-### 2. Scanner
-- **Enter path** or browse for folder
-- **Configure options**:
-  - Skip system folders ✓ (recommended)
-  - Skip hidden files
-  - Minimum file size filter
-- **Click "Start Scan"**
-- **View results**:
-  - Pie chart (space by type)
-  - Bar chart (top 10 types)
-  - File types list (filterable)
-  - Top 50 largest files
-
-### 3. Cleaner (NEW)
-- **View recoverable space** for each category
-- **Click "Clean Now"** on any card
-- **Confirm deletion** (safe to delete)
-- **Track progress** in cleanup summary
-- **"Clean All Items"** for batch cleanup
-
-### 4. Tips (NEW)
-- **Read 7 tips** with priority badges
-- **See frequency** indicators (Monthly/Quarterly)
-- **Learn best practices** in Pro Tips box
-- **Apply tips** to maintain disk health
-
-### 5. Analytics Sidebar
-- **View live chart** (top 5 types)
-- **Check stats** (files, folders, size)
-- **See legend** with percentages
-- **Updates automatically** after each scan
-
-### 6. Settings
-- **Change theme** (Dark/Light/Auto)
-- **Set scan depth** (5-20 levels)
-- **Toggle auto-refresh**
-- **Select language** (10 options)
-
----
-
-## 🌍 Languages Supported
-
-1. 🇺🇸 **English**
-2. 🇪🇸 **Español** (Spanish)
-3. 🇫🇷 **Français** (French)
-4. 🇩🇪 **Deutsch** (German)
-5. 🇷🇺 **Русский** (Russian)
-6. 🇨🇳 **中文** (Chinese)
-7. 🇯🇵 **日本語** (Japanese)
-8. 🇧🇷 **Português** (Portuguese)
-9. 🇮🇹 **Italiano** (Italian)
-10. 🇰🇷 **한국어** (Korean)
-
-Switch language from header dropdown or Settings.
-
----
-
-## 🎨 Design System
-
-### Shadow Levels
 ```
-shadow-soft        → Subtle depth
-shadow-card        → Medium elevation
-shadow-elevated    → Strong lift effect
-```
-
-### Typography
-```
-Font Weight 900 (Black)    → Page titles
-Font Weight 700 (Bold)     → Section titles
-Font Weight 600 (Semibold) → Body text
-```
-
-### Colors
-```
-Light Mode:
-- Background: #ffffff (white)
-- Surface: #f5f5f5 (light gray)
-- Text: #000000 (black)
-- Border: #e5e5e5 (light border)
-
-Dark Mode:
-- Background: #0f0f0f (near black)
-- Surface: #1a1a1a (dark gray)
-- Text: #ffffff (white)
-- Border: #262626 (dark border)
-```
-
-### Spacing
-```
-Padding: 16px - 32px
-Gaps: 24px - 32px
-Radius: 12px - 16px
+.
+├── index.html        # OLED layout, sidebar matrix, navigation tabs & views
+├── app.js            # Frontend logic, Treemap engine, SMART widgets & Chart.js
+├── main.js           # Electron backend, disk scanner, CIM telemetry & cleaners
+├── preload.js        # Secure context-isolated IPC bridge
+├── translations.js   # 10 language dictionary maps
+├── package.json      # Node & Electron build manifest
+├── start-admin.ps1   # Auto-elevated administrative launcher script
+└── README.md         # Documentation & GitHub showcase
 ```
 
 ---
 
-## 🧹 Cleaner Details
+## 🔒 Security & Safety
 
-### What Gets Cleaned
-
-**Windows Temp**
-- Path: `C:\Windows\Temp` + `%TEMP%`
-- Contents: Temporary Windows files
-- Safe: ✅ Yes (Windows recreates automatically)
-- Typical Size: 100-500 MB
-
-**Browser Cache**
-- Chrome: `AppData\Local\Google\Chrome\User Data\Default\Cache`
-- Firefox: `AppData\Local\Mozilla\Firefox\Profiles\*.default\cache2`
-- Edge: `AppData\Local\Microsoft\Edge\User Data\Default\Cache`
-- Safari: `AppData\Local\Apple Computer\Safari`
-- Safe: ✅ Yes (may slow first load after cleaning)
-- Typical Size: 50-1000 MB
-
-**Prefetch Files**
-- Path: `C:\Windows\Prefetch`
-- Contents: Windows launch optimization data
-- Safe: ✅ Yes (Windows rebuilds automatically)
-- Typical Size: 20-100 MB
-
-### Safety
-- ✅ **No system files deleted**
-- ✅ **No user data lost**
-- ✅ **Confirmation required**
-- ✅ **Requires admin rights**
-- ✅ **Session tracking**
-
-### Expected Results
-- **First Clean:** 200-1500 MB freed
-- **Regular Cleaning:** 100-500 MB freed
-- **Monthly Recommended**
-
----
-
-## 💡 Tips Summary
-
-### High Priority (Monthly)
-1. **Clean Temporary Files** - Free up several GB
-2. **Manage Downloads Folder** - Free 10-50GB+
-
-### Medium Priority (Quarterly)
-3. **Delete Duplicate Files** - Recover 5-15% space
-4. **Archive Old Files** - Compress for 50-70% reduction
-5. **Use External Storage** - Move large media files
-
-### As Needed
-6. **Uninstall Unused Apps** - Free 2-10GB per app
-7. **Optimize Video Storage** - Move 4K videos (50GB+ each)
-
-### Pro Tips
-- ✓ Run cleaner monthly
-- ✓ Use cloud storage (Google Drive, OneDrive, iCloud)
-- ✓ Enable Windows file compression for old files
-- ✓ Scan every month to track growth
-
----
-
-## 🔧 Technical Details
-
-### Performance
-- **Initial Load:** ~50ms
-- **Drive Scan:** 2-5 seconds
-- **Full Scan:** 10-60 seconds (depends on size)
-- **Chart Render:** ~100ms
-- **Memory Usage:** ~150MB
-- **CPU Usage:** ~5% during scan
-
-### File Size
-- **Total App:** ~1 MB (before npm install)
-- **With Dependencies:** ~150 MB (after npm install)
-- **Installer:** ~80 MB (packaged .exe)
-
-### Supported Paths
-- Local drives (C:, D:, etc.)
-- Network drives (\\server\share)
-- External USB drives
-- Mapped network drives
-
-### Limitations
-- Requires admin rights for system folders
-- Cannot scan protected system files
-- Large drives (1TB+) may take 2-5 minutes
-- Prefetch cleaning requires admin
-
----
-
-## 🐛 Troubleshooting
-
-### App Won't Start
-```powershell
-# 1. Check Node.js version
-node --version
-# Should be 18.0.0 or higher
-
-# 2. Reinstall dependencies
-cd C:\DiskAnalyzerPro-v3.1
-npm install
-
-# 3. Run as admin
-# Right-click start-admin.ps1 → Run as administrator
-```
-
-### No Drives Showing
-- ✓ Run as Administrator
-- ✓ Check console for errors (Press F12)
-- ✓ Restart the app
-- ✓ Try manual path in Scanner
-
-### Cleaner Not Working
-- ✓ Requires admin privileges
-- ✓ Close browsers before cleaning cache
-- ✓ Some folders may be in use
-- ✓ Check disk permissions
-
-### Charts Not Displaying
-- ✓ Check internet connection (Chart.js CDN)
-- ✓ Press F12 and check Console for errors
-- ✓ Clear browser cache
-- ✓ Try different browser
-
-### Slow Scanning
-- ✓ Enable "Skip System Folders"
-- ✓ Set minimum file size (> 1 MB)
-- ✓ Reduce scan depth (8 levels recommended)
-- ✓ Scan specific folders instead of entire drive
-
----
-
-## 📝 Changelog
-
-### v3.1.0 (2026-08-29)
-- 🆕 Added Disk Cleaner with 3 cleanup options
-- 🆕 Added Tips section with 7 maintenance tips
-- 🎨 Complete black & white design remake
-- 💎 Enhanced shadow system (soft/card/elevated)
-- 📊 Improved visual hierarchy and typography
-- 🌍 Added translations for new sections (10 languages)
-- 🔘 Redesigned all buttons and cards
-- ✨ Added hover animations throughout
-- 📈 Enhanced analytics sidebar design
-- 🎯 Better contrast in dark/light modes
-
-### v3.0.0 (2026-08-28)
-- 🎨 Migrated to Tailwind CSS
-- ⚡ Improved performance (40% faster)
-- 📱 Better responsive design
-- 💎 Modern design system
-- 🔥 Removed custom CSS entirely
-
-### v2.0.0 (2026-08-27)
-- 🎨 Custom black & white CSS theme
-- 🌍 10 language support
-- 📊 Sidebar analytics widget
-- 📈 Chart.js integration
-
-### v1.0.0 (2026-08-26)
-- 🚀 Initial release
-- 📊 Drive scanning
-- 📈 File analysis
-- 🌐 Multi-language
-
----
-
-## 🔐 Privacy & Security
-
-- ✅ **No data collection** - Everything stays local
-- ✅ **No telemetry** - No analytics or tracking
-- ✅ **No external APIs** - Except Chart.js CDN for charts
-- ✅ **Open source** - Code is readable and auditable
-- ✅ **Admin only for access** - Not for data transmission
-- ✅ **Offline capable** - Works without internet (except charts)
+- **Safe-by-Design:** Protected Windows system directories (`System Volume Information`, `$WinREAgent`) are shielded from accidental deletion.
+- **Explicit Confirmation:** File shredder and duplicate eliminator require explicit user confirmation before modifying disks.
 
 ---
 
 ## 📄 License
 
-**MIT License**
-
-Copyright © 2026 Disk Analyzer Pro Team
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
----
-
-## 🎉 Credits
-
-### Technologies
-- **Electron** - Desktop app framework
-- **Node.js** - Backend runtime
-- **Tailwind CSS** - Utility-first CSS framework
-- **Chart.js** - Beautiful JavaScript charts
-
-### Special Thanks
-- All contributors and testers
-- Open source community
-- Users providing feedback
-
----
-
-## 📞 Support
-
-### Getting Help
-1. **Check README** (this file) for common issues
-2. **Press F12** in app to see console errors
-3. **Try running as Administrator**
-4. **Reinstall dependencies**: `npm install`
-
-### Feedback
-- Found a bug? Note it down with reproduction steps
-- Have a feature request? Share your ideas
-- Want to contribute? Code is open source
-
----
-
-**Disk Analyzer Pro v3.1.0** - Built with ❤️ using Black & White Design  
-*Professional disk management for Windows*
-
-🚀 Start managing your disk space efficiently today!
+This project is licensed under the **MIT License** — feel free to use, modify, and distribute for personal or commercial projects.
