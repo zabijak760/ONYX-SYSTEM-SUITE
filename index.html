@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ONYX SYSTEM SUITE</title>
+  <title>ONYX SYSTEM SUITE — OFFICIAL RELEASE v6.0</title>
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link id="active-font-link" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&family=Outfit:wght@400;600;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link id="active-font-link" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700;800&family=Outfit:wght@400;600;800;900&family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 
   <!-- Tailwind CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -27,10 +27,6 @@
               accent: '#ffffff',
               glow: 'rgba(255, 255, 255, 0.12)'
             }
-          },
-          boxShadow: {
-            'onyx-card': '0 4px 20px -2px rgba(0, 0, 0, 0.95), 0 0 1px 1px rgba(255, 255, 255, 0.04)',
-            'onyx-hover': '0 8px 30px -4px rgba(0, 0, 0, 0.95), 0 0 1px 1px rgba(255, 255, 255, 0.18)'
           }
         }
       }
@@ -43,7 +39,9 @@
   <style>
     :root {
       --accent-color: #ffffff;
-      --accent-glow: rgba(255, 255, 255, 0.15);
+      --accent-glow: rgba(255, 255, 255, 0.12);
+      --card-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.95), 0 0 1px 1px rgba(255, 255, 255, 0.04);
+      --card-radius: 8px;
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -51,6 +49,19 @@
       color: #ffffff;
       user-select: none;
       letter-spacing: -0.01em;
+    }
+    .onyx-dynamic-card {
+      box-shadow: var(--card-shadow) !important;
+      border-radius: var(--card-radius) !important;
+    }
+    .custom-accent-bg {
+      background-color: var(--accent-color) !important;
+    }
+    .custom-accent-text {
+      color: var(--accent-color) !important;
+    }
+    .custom-accent-border {
+      border-color: var(--accent-color) !important;
     }
     ::-webkit-scrollbar {
       width: 4px;
@@ -70,7 +81,7 @@
       transition: all 0.12s ease;
     }
     .treemap-cell:hover {
-      box-shadow: inset 0 0 0 1px #ffffff;
+      box-shadow: inset 0 0 0 1px var(--accent-color, #ffffff);
     }
   </style>
 </head>
@@ -79,85 +90,110 @@
   <!-- ========================================== -->
   <!-- 1. SIDEBAR NAVIGATION                      -->
   <!-- ========================================== -->
-  <aside class="w-60 bg-onyx-surface border-r border-onyx-border flex flex-col justify-between z-20 flex-shrink-0">
-    <div>
+  <aside class="w-64 bg-onyx-surface border-r border-onyx-border flex flex-col justify-between z-20 flex-shrink-0">
+    <div class="overflow-y-auto">
       <!-- Brand Header -->
       <div class="p-5 border-b border-onyx-border flex items-center justify-between">
         <div>
           <div class="text-xs font-black tracking-widest text-white leading-none uppercase">ONYX SUITE</div>
-          <div class="text-[9px] font-mono text-neutral-500 tracking-wider mt-1">SYSTEM ARCHITECTURE v5.0</div>
+          <div class="text-[9px] font-mono text-neutral-500 tracking-wider mt-1">RELEASE CANDIDATE v6.0</div>
         </div>
-        <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-400">PRO</span>
+        <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-300 font-bold">TITANIUM</span>
       </div>
 
       <!-- Navigation Tabs -->
-      <nav class="p-2.5 space-y-1 text-xs font-medium">
-        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded bg-onyx-hover text-white border border-neutral-800 transition-all">
+      <nav class="p-2 space-y-0.5 text-xs font-medium">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded bg-onyx-hover text-white border border-neutral-800 transition-all">
           <span data-i18n="dashboard">Dashboard</span>
           <span class="text-[10px] font-mono text-neutral-500">01</span>
         </button>
 
-        <button onclick="switchTab('performance')" id="nav-performance" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+        <button onclick="switchTab('performance')" id="nav-performance" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
           <span data-i18n="performance">Performance Engine</span>
           <span class="text-[10px] font-mono text-neutral-500">02</span>
         </button>
 
-        <button onclick="switchTab('treemap')" id="nav-treemap" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
-          <span data-i18n="visualTreemap">Visual Treemap</span>
+        <button onclick="switchTab('bsod-analyzer')" id="nav-bsod-analyzer" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="bsodAnalyzer">Crash Dump Analyzer</span>
           <span class="text-[10px] font-mono text-neutral-500">03</span>
         </button>
 
-        <button onclick="switchTab('scanner')" id="nav-scanner" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
-          <span data-i18n="deepScanner">Deep Scanner</span>
+        <button onclick="switchTab('uninstaller')" id="nav-uninstaller" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="appUninstaller">Deep App Uninstaller</span>
           <span class="text-[10px] font-mono text-neutral-500">04</span>
         </button>
 
-        <button onclick="switchTab('duplicates')" id="nav-duplicates" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
-          <span data-i18n="duplicateFinder">Duplicate Finder</span>
+        <button onclick="switchTab('gpu')" id="nav-gpu" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="gpuEngine">GPU & VRAM Pipeline</span>
           <span class="text-[10px] font-mono text-neutral-500">05</span>
         </button>
 
-        <button onclick="switchTab('snapshots')" id="nav-snapshots" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
-          <span data-i18n="whatsEatingSpace">Space Snapshot</span>
+        <button onclick="switchTab('process-affinity')" id="nav-process-affinity" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="processAffinity">Process & CPU Priority</span>
           <span class="text-[10px] font-mono text-neutral-500">06</span>
         </button>
 
-        <button onclick="switchTab('cleaner')" id="nav-cleaner" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
-          <span data-i18n="cleanerSuite">Cleaner Suite</span>
+        <button onclick="switchTab('benchmark')" id="nav-benchmark" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="diskBenchmark">Disk Speed & 4K IOPS</span>
           <span class="text-[10px] font-mono text-neutral-500">07</span>
         </button>
 
-        <button onclick="switchTab('shredder')" id="nav-shredder" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
-          <span data-i18n="zeroFillShredder">Zero-Fill Shredder</span>
+        <button onclick="switchTab('treemap')" id="nav-treemap" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="visualTreemap">Visual Treemap</span>
           <span class="text-[10px] font-mono text-neutral-500">08</span>
         </button>
 
-        <button onclick="switchTab('customization')" id="nav-customization" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
-          <span data-i18n="customization">Customization</span>
+        <button onclick="switchTab('scanner')" id="nav-scanner" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="deepScanner">Deep Scanner</span>
           <span class="text-[10px] font-mono text-neutral-500">09</span>
         </button>
 
-        <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
-          <span data-i18n="settings">Settings</span>
+        <button onclick="switchTab('duplicates')" id="nav-duplicates" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="duplicateFinder">Duplicate Finder</span>
           <span class="text-[10px] font-mono text-neutral-500">10</span>
+        </button>
+
+        <button onclick="switchTab('snapshots')" id="nav-snapshots" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="whatsEatingSpace">Space Snapshot</span>
+          <span class="text-[10px] font-mono text-neutral-500">11</span>
+        </button>
+
+        <button onclick="switchTab('cleaner')" id="nav-cleaner" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="cleanerSuite">Cleaner & WinSxS</span>
+          <span class="text-[10px] font-mono text-neutral-500">12</span>
+        </button>
+
+        <button onclick="switchTab('shredder')" id="nav-shredder" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="zeroFillShredder">Zero-Fill Shredder</span>
+          <span class="text-[10px] font-mono text-neutral-500">13</span>
+        </button>
+
+        <button onclick="switchTab('customization')" id="nav-customization" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="customization">Customization</span>
+          <span class="text-[10px] font-mono text-neutral-500">14</span>
+        </button>
+
+        <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn w-full flex items-center justify-between px-3 py-1.5 rounded text-neutral-400 hover:text-white hover:bg-onyx-card transition-all">
+          <span data-i18n="settings">Settings & Certificate</span>
+          <span class="text-[10px] font-mono text-neutral-500">15</span>
         </button>
       </nav>
     </div>
 
     <!-- Live Sidebar Storage Donut -->
     <div class="p-3 border-t border-onyx-border">
-      <div class="bg-onyx-card border border-onyx-border rounded-lg p-3">
+      <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-3">
         <div class="flex items-center justify-between text-[10px] font-mono text-neutral-400 mb-2">
           <span>VOLUME STATUS</span>
           <span id="sidebar-total-text">-- GB</span>
         </div>
-        <div class="relative w-full h-20 flex items-center justify-center">
+        <div class="relative w-full h-16 flex items-center justify-center">
           <canvas id="sidebarDonutChart"></canvas>
         </div>
       </div>
       
       <!-- Admin Badge -->
-      <div class="mt-2.5 flex items-center justify-between px-1 text-[9px] font-mono text-neutral-500">
+      <div class="mt-2 flex items-center justify-between px-1 text-[9px] font-mono text-neutral-500">
         <span class="text-neutral-300 font-bold uppercase tracking-wider">ROOT ACCESS</span>
         <span class="uppercase">CIM / WMI</span>
       </div>
@@ -175,14 +211,17 @@
         <span id="current-view-title" class="text-xs font-bold uppercase tracking-widest text-neutral-300">DASHBOARD</span>
         <div class="h-3 w-[1px] bg-neutral-800"></div>
         <div class="flex items-center gap-2 text-xs font-mono text-neutral-400">
-          <span>RAM ALLOCATION:</span>
+          <span>RAM:</span>
           <span id="topbar-ram-gauge" class="font-bold text-white">--%</span>
         </div>
       </div>
 
       <!-- Quick Action Controls -->
       <div class="flex items-center gap-2">
-        <button onclick="purgeMemoryQuick()" class="px-3 py-1 bg-white text-black hover:bg-neutral-200 text-xs font-semibold rounded transition-all">
+        <button onclick="applyGameBoostMode()" class="px-3 py-1 bg-neutral-900 border border-neutral-700 hover:border-neutral-500 text-xs font-mono text-white rounded transition-all">
+          Game Boost
+        </button>
+        <button onclick="purgeMemoryQuick()" class="px-3 py-1 custom-accent-bg text-black hover:opacity-90 text-xs font-semibold rounded transition-all">
           Purge RAM
         </button>
         <button onclick="exportAuditReport()" class="px-3 py-1 bg-onyx-card border border-neutral-800 hover:border-neutral-600 text-xs font-mono text-neutral-300 hover:text-white rounded transition-all">
@@ -207,12 +246,12 @@
     <div class="flex-1 overflow-y-auto p-6 space-y-6">
 
       <!-- ======================================================= -->
-      <!-- TAB 1: DASHBOARD (DRIVE MATRIX & S.M.A.R.T. TELEMETRY)  -->
+      <!-- TAB 1: DASHBOARD (VOLUMES, S.M.A.R.T. & POWER/BATTERY)  -->
       <!-- ======================================================= -->
       <section id="view-dashboard" class="tab-view space-y-5">
         <div>
           <h2 class="text-sm font-bold uppercase tracking-widest text-white" data-i18n="storageOverview">Storage Volumes & Hardware Controller</h2>
-          <p class="text-xs text-neutral-500 font-mono mt-0.5">Low-level CIM hardware controller inspection and volume metrics.</p>
+          <p class="text-xs text-neutral-500 font-mono mt-0.5">Low-level CIM hardware controller inspection, volume metrics and power telemetry.</p>
         </div>
 
         <!-- Drive Cards Container -->
@@ -221,7 +260,7 @@
         </div>
 
         <!-- S.M.A.R.T. Health Telemetry Box -->
-        <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card">
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300 font-mono">
               Hardware S.M.A.R.T. Telemetry
@@ -230,37 +269,68 @@
           </div>
 
           <div id="smart-telemetry-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono">
-            <!-- Dynamically populated with SMART stats -->
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Power & Battery Telemetry Box -->
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 font-mono text-xs">
+          <div class="flex items-center justify-between mb-2 border-b border-neutral-900 pb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300">Power & Battery Wear Diagnostics</h3>
+            <span id="battery-status-badge" class="text-[10px] text-neutral-400 border border-neutral-800 px-2 py-0.5 rounded">AC POWERED</span>
+          </div>
+          <div id="battery-info-container" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-neutral-400">
+            <div>POWER SOURCE: <strong id="bat-source" class="text-white">Continuous Current</strong></div>
+            <div>WEAR LEVEL: <strong id="bat-wear" class="text-white">0% (Optimized)</strong></div>
+            <div>CHARGE REMAINING: <strong id="bat-charge" class="text-white">100%</strong></div>
           </div>
         </div>
       </section>
 
       <!-- ======================================================= -->
-      <!-- TAB 2: PERFORMANCE OPTIMIZER                            -->
+      <!-- TAB 2: PERFORMANCE OPTIMIZER & PROFILES                 -->
       <!-- ======================================================= -->
       <section id="view-performance" class="tab-view hidden space-y-5">
         <div>
           <h2 class="text-sm font-bold uppercase tracking-widest text-white">Kernel & Memory Performance Engine</h2>
-          <p class="text-xs text-neutral-500 font-mono mt-0.5">Direct Windows sub-system tuning, memory working-set trimming and latency reduction.</p>
+          <p class="text-xs text-neutral-500 font-mono mt-0.5">Windows sub-system tuning, memory working-set trimming and latency profiles.</p>
+        </div>
+
+        <!-- Service Profiles Switcher -->
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 font-mono">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300 mb-2">Windows Service Optimization Profiles</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+            <button onclick="applyServiceProfilePreset('standard')" class="p-3 bg-onyx-surface border border-neutral-800 hover:border-neutral-500 rounded text-left">
+              <div class="font-bold text-white mb-1">Standard Profile</div>
+              <div class="text-[10px] text-neutral-400">Default Windows services behavior.</div>
+            </button>
+            <button onclick="applyServiceProfilePreset('minimalist')" class="p-3 bg-onyx-surface border border-neutral-800 hover:border-neutral-500 rounded text-left">
+              <div class="font-bold text-white mb-1">Minimalist Profile</div>
+              <div class="text-[10px] text-neutral-400">Disables Print Spooler, Remote Registry, and DiagTrack.</div>
+            </button>
+            <button onclick="applyServiceProfilePreset('creator')" class="p-3 bg-onyx-surface border border-neutral-800 hover:border-neutral-500 rounded text-left">
+              <div class="font-bold text-white mb-1">Creator / Audio Profile</div>
+              <div class="text-[10px] text-neutral-400">Zero network throttling & high-priority audio pipeline.</div>
+            </button>
+          </div>
         </div>
 
         <!-- Action Grid -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-          
           <!-- 1. RAM Purge Card -->
-          <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card flex flex-col justify-between">
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 flex flex-col justify-between">
             <div>
               <div class="text-[10px] font-mono text-neutral-500 uppercase mb-1">01 / MEMORY</div>
               <h3 class="text-xs font-bold text-white mb-1" data-i18n="ramPurgeTitle">RAM & Standby Cache Purge</h3>
               <p class="text-xs text-neutral-400 leading-relaxed mb-4" data-i18n="ramPurgeDesc">Flushes process working-sets and standby cache to free up 2–6 GB immediately.</p>
             </div>
-            <button onclick="purgeMemoryQuick()" class="w-full py-2 bg-white text-black font-semibold text-xs rounded hover:bg-neutral-200 transition-all" data-i18n="purgeRamBtn">
+            <button onclick="purgeMemoryQuick()" class="w-full py-2 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all" data-i18n="purgeRamBtn">
               Purge Memory
             </button>
           </div>
 
           <!-- 2. SSD Hardware TRIM Card -->
-          <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card flex flex-col justify-between">
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 flex flex-col justify-between">
             <div>
               <div class="text-[10px] font-mono text-neutral-500 uppercase mb-1">02 / STORAGE</div>
               <h3 class="text-xs font-bold text-white mb-1" data-i18n="ssdTrimTitle">SSD TRIM & Wear Leveling</h3>
@@ -272,7 +342,7 @@
           </div>
 
           <!-- 3. NTFS Accelerator Card -->
-          <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card flex flex-col justify-between">
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 flex flex-col justify-between">
             <div>
               <div class="text-[10px] font-mono text-neutral-500 uppercase mb-1">03 / FILE SYSTEM</div>
               <h3 class="text-xs font-bold text-white mb-1" data-i18n="ntfsBoostTitle">NTFS Latency Optimization</h3>
@@ -284,19 +354,19 @@
           </div>
 
           <!-- 4. Ultimate Performance Power Plan -->
-          <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card flex flex-col justify-between">
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 flex flex-col justify-between">
             <div>
               <div class="text-[10px] font-mono text-neutral-500 uppercase mb-1">04 / POWER</div>
               <h3 class="text-xs font-bold text-white mb-1" data-i18n="powerPlanTitle">Ultimate Performance Scheme</h3>
               <p class="text-xs text-neutral-400 leading-relaxed mb-4" data-i18n="powerPlanDesc">Unlocks Windows hidden ultra-low latency power scheme with 100% CPU thread readiness.</p>
             </div>
-            <button onclick="unlockPowerPlan()" class="w-full py-2 bg-white text-black font-semibold text-xs rounded hover:bg-neutral-200 transition-all" data-i18n="unlockPowerBtn">
+            <button onclick="unlockPowerPlan()" class="w-full py-2 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all" data-i18n="unlockPowerBtn">
               Activate Scheme
             </button>
           </div>
 
           <!-- 5. Windows Debloater & Privacy -->
-          <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card flex flex-col justify-between">
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 flex flex-col justify-between">
             <div>
               <div class="text-[10px] font-mono text-neutral-500 uppercase mb-1">05 / PRIVACY</div>
               <h3 class="text-xs font-bold text-white mb-1" data-i18n="debloatTitle">Telemetry & Search Debloat</h3>
@@ -308,7 +378,7 @@
           </div>
 
           <!-- 6. Network & DNS Flush -->
-          <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card flex flex-col justify-between">
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 flex flex-col justify-between">
             <div>
               <div class="text-[10px] font-mono text-neutral-500 uppercase mb-1">06 / NETWORK</div>
               <h3 class="text-xs font-bold text-white mb-1" data-i18n="networkFlushTitle">DNS & Network Flush</h3>
@@ -318,11 +388,10 @@
               Flush DNS
             </button>
           </div>
-
         </div>
 
         <!-- Startup Delay Analyzer Table -->
-        <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card">
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300 font-mono">Startup Impact Registry Table</h3>
             <button onclick="loadStartupApps()" class="text-xs font-mono text-neutral-500 hover:text-white underline">Refresh Table</button>
@@ -345,7 +414,151 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- TAB 3: VISUAL TREEMAP                                   -->
+      <!-- TAB 3: BSOD CRASH MINIDUMP ANALYZER                     -->
+      <!-- ======================================================= -->
+      <section id="view-bsod-analyzer" class="tab-view hidden space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-widest text-white">BSOD Crash Minidump Analyzer</h2>
+            <p class="text-xs text-neutral-500 font-mono mt-0.5">Parse Windows crash dumps to identify culprit kernel drivers and root causes.</p>
+          </div>
+          <button onclick="loadCrashDumpsAnalysis()" class="px-4 py-1 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all font-sans">
+            Analyze Minidumps
+          </button>
+        </div>
+
+        <div id="crash-analysis-container" class="space-y-3 font-mono">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- TAB 4: DEEP APP UNINSTALLER & RESIDUAL RESIDUE HUNTER   -->
+      <!-- ======================================================= -->
+      <section id="view-uninstaller" class="tab-view hidden space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-widest text-white">Deep Application Uninstaller</h2>
+            <p class="text-xs text-neutral-500 font-mono mt-0.5">Execute native uninstallation and purge orphaned AppData and Registry residue.</p>
+          </div>
+          <button onclick="loadInstalledApplications()" class="px-4 py-1 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all font-sans">
+            Refresh Applications
+          </button>
+        </div>
+
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-neutral-500 border-b border-onyx-border font-mono">
+                <tr>
+                  <th class="py-2">APPLICATION NAME</th>
+                  <th class="py-2">PUBLISHER</th>
+                  <th class="py-2">SIZE</th>
+                  <th class="py-2">VERSION</th>
+                  <th class="py-2 text-right">ACTION</th>
+                </tr>
+              </thead>
+              <tbody id="installed-apps-body" class="divide-y divide-onyx-border text-neutral-300 font-mono">
+                <!-- Dynamically loaded -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- TAB 5: GPU & VRAM PIPELINE                              -->
+      <!-- ======================================================= -->
+      <section id="view-gpu" class="tab-view hidden space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-widest text-white">GPU & DirectX VRAM Pipeline</h2>
+            <p class="text-xs text-neutral-500 font-mono mt-0.5">Graphics controller diagnostics and display driver reset hook.</p>
+          </div>
+          <button onclick="resetDisplayPipeline()" class="px-4 py-1 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all font-sans">
+            Reset Display Driver
+          </button>
+        </div>
+
+        <div id="gpu-cards-container" class="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- TAB 6: PROCESS & CPU PRIORITY ALLOCATOR                 -->
+      <!-- ======================================================= -->
+      <section id="view-process-affinity" class="tab-view hidden space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-widest text-white">Process Priority & CPU Core Allocator</h2>
+            <p class="text-xs text-neutral-500 font-mono mt-0.5">Assign High/Realtime CPU priority to eliminate frame stutters.</p>
+          </div>
+          <button onclick="loadProcessManager()" class="px-4 py-1 bg-onyx-card border border-neutral-800 hover:border-neutral-600 text-xs font-mono text-neutral-300 rounded">
+            Refresh Processes
+          </button>
+        </div>
+
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-neutral-500 border-b border-onyx-border font-mono">
+                <tr>
+                  <th class="py-2">PROCESS</th>
+                  <th class="py-2">CPU SEC</th>
+                  <th class="py-2">WORKING SET</th>
+                  <th class="py-2">CURRENT PRIORITY</th>
+                  <th class="py-2 text-right">ELEVATE PRIORITY</th>
+                </tr>
+              </thead>
+              <tbody id="process-table-body" class="divide-y divide-onyx-border text-neutral-300 font-mono">
+                <!-- Dynamically loaded -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- TAB 7: DISK BENCHMARK & 4K IOPS ENGINE                  -->
+      <!-- ======================================================= -->
+      <section id="view-benchmark" class="tab-view hidden space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold uppercase tracking-widest text-white">Storage Controller Benchmark & 4K IOPS</h2>
+            <p class="text-xs text-neutral-500 font-mono mt-0.5">Sequential transfer speed and random 4K Q1T1 latency verification.</p>
+          </div>
+          <button id="btn-run-bench" onclick="executeDiskBenchmark()" class="px-4 py-1 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all font-sans">
+            Start Benchmark
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono">
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4">
+            <div class="text-[10px] text-neutral-500 uppercase mb-1">SEQUENTIAL WRITE</div>
+            <div id="bench-seq-write" class="text-xl font-bold text-white">-- MB/s</div>
+            <div class="text-[10px] text-neutral-500 mt-1">128MB Payload Block</div>
+          </div>
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4">
+            <div class="text-[10px] text-neutral-500 uppercase mb-1">SEQUENTIAL READ</div>
+            <div id="bench-seq-read" class="text-xl font-bold text-white">-- MB/s</div>
+            <div class="text-[10px] text-neutral-500 mt-1">128MB Direct IO</div>
+          </div>
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4">
+            <div class="text-[10px] text-neutral-500 uppercase mb-1">RANDOM 4K READ</div>
+            <div id="bench-4k-iops" class="text-xl font-bold text-white">-- IOPS</div>
+            <div class="text-[10px] text-neutral-500 mt-1">Randomized 4KB Seek</div>
+          </div>
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4">
+            <div class="text-[10px] text-neutral-500 uppercase mb-1">ACCESS LATENCY</div>
+            <div id="bench-latency" class="text-xl font-bold text-white">-- ms</div>
+            <div class="text-[10px] text-neutral-500 mt-1">Controller Roundtrip</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================= -->
+      <!-- TAB 8: VISUAL TREEMAP                                   -->
       <!-- ======================================================= -->
       <section id="view-treemap" class="tab-view hidden space-y-4">
         <div class="flex items-center justify-between">
@@ -357,23 +570,23 @@
             <button onclick="zoomOutTreemap()" class="px-3 py-1 bg-onyx-card border border-neutral-800 hover:border-neutral-600 text-xs font-mono rounded text-neutral-300 hover:text-white transition-all">
               Up Directory
             </button>
-            <button onclick="openCurrentTreemapDir()" class="px-3 py-1 bg-white text-black font-semibold text-xs rounded hover:bg-neutral-200 transition-all">
+            <button onclick="openCurrentTreemapDir()" class="px-3 py-1 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all">
               Open in Explorer
             </button>
           </div>
         </div>
 
         <div id="treemap-breadcrumb" class="text-xs font-mono text-neutral-400 bg-onyx-card border border-onyx-border px-3 py-1.5 rounded">
-          Root: C:\
+          Location: C:\
         </div>
 
-        <div id="treemap-container" class="w-full h-[580px] bg-black border border-onyx-border rounded-lg relative overflow-hidden shadow-onyx-card p-1.5 flex flex-wrap gap-1 content-start font-mono">
+        <div id="treemap-container" class="onyx-dynamic-card w-full h-[580px] bg-black border border-onyx-border relative overflow-hidden p-1.5 flex flex-wrap gap-1 content-start font-mono">
           <!-- Dynamically populated -->
         </div>
       </section>
 
       <!-- ======================================================= -->
-      <!-- TAB 4: DEEP SCANNER & GHOST FILES                       -->
+      <!-- TAB 9: DEEP SCANNER & GHOST FILES                       -->
       <!-- ======================================================= -->
       <section id="view-scanner" class="tab-view hidden space-y-5">
         <div class="flex items-center justify-between">
@@ -383,14 +596,14 @@
           </div>
           <div class="flex items-center gap-2">
             <input type="text" id="scan-path-input" value="C:\" class="bg-onyx-card border border-neutral-800 px-3 py-1 text-xs font-mono rounded w-64 text-white focus:outline-none focus:border-neutral-500">
-            <button onclick="startDirectoryScan()" class="px-4 py-1 bg-white text-black font-semibold text-xs rounded hover:bg-neutral-200 transition-all">
+            <button onclick="startDirectoryScan()" class="px-4 py-1 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all">
               Scan
             </button>
           </div>
         </div>
 
         <!-- Stale Files Box -->
-        <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card">
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4">
           <h3 class="text-xs font-bold tracking-wider text-neutral-300 uppercase mb-2 font-mono">
             Stale Inactive Files (Untouched > 180 Days & > 30MB)
           </h3>
@@ -400,7 +613,7 @@
         </div>
 
         <!-- Top Largest Files Table -->
-        <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card">
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4">
           <h3 class="text-xs font-bold tracking-wider text-neutral-300 uppercase mb-2 font-mono">Largest Files</h3>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
@@ -421,7 +634,7 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- TAB 5: DUPLICATE FINDER                                 -->
+      <!-- TAB 10: DUPLICATE FINDER                                -->
       <!-- ======================================================= -->
       <section id="view-duplicates" class="tab-view hidden space-y-5">
         <div class="flex items-center justify-between">
@@ -429,20 +642,20 @@
             <h2 class="text-sm font-bold uppercase tracking-widest text-white">Duplicate File Elimination</h2>
             <p class="text-xs text-neutral-500 font-mono mt-0.5">Rapid 64KB MD5 header verification across volumes.</p>
           </div>
-          <button onclick="startDuplicateScan()" class="px-4 py-1 bg-white text-black font-semibold text-xs rounded hover:bg-neutral-200 transition-all">
+          <button onclick="startDuplicateScan()" class="px-4 py-1 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all">
             Scan Duplicates
           </button>
         </div>
 
         <div id="duplicate-results-container" class="space-y-3">
-          <div class="bg-onyx-card border border-onyx-border rounded-lg p-6 text-center text-neutral-500 text-xs font-mono">
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-6 text-center text-neutral-500 text-xs font-mono">
             Execute duplicate scan to identify redundant files across drives.
           </div>
         </div>
       </section>
 
       <!-- ======================================================= -->
-      <!-- TAB 6: WHAT'S EATING SPACE                              -->
+      <!-- TAB 11: WHAT'S EATING SPACE                             -->
       <!-- ======================================================= -->
       <section id="view-snapshots" class="tab-view hidden space-y-5">
         <div class="flex items-center justify-between">
@@ -450,28 +663,53 @@
             <h2 class="text-sm font-bold uppercase tracking-widest text-white">Storage Delta Tracking</h2>
             <p class="text-xs text-neutral-500 font-mono mt-0.5">Capture point-in-time snapshots to identify growth deltas.</p>
           </div>
-          <button onclick="takeStorageSnapshot()" class="px-4 py-1 bg-white text-black font-semibold text-xs rounded hover:bg-neutral-200 transition-all">
+          <button onclick="takeStorageSnapshot()" class="px-4 py-1 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all">
             Record Snapshot
           </button>
         </div>
 
-        <div id="snapshot-comparison-container" class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card space-y-2">
+        <div id="snapshot-comparison-container" class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 space-y-2">
           <p class="text-xs text-neutral-400 font-mono">No previous baseline detected. Record a baseline snapshot to track size evolution.</p>
         </div>
       </section>
 
       <!-- ======================================================= -->
-      <!-- TAB 7: CLEANER SUITE                                    -->
+      <!-- TAB 12: CLEANER SUITE & WINSXS COMPONENT STORE          -->
       <!-- ======================================================= -->
       <section id="view-cleaner" class="tab-view hidden space-y-5">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-bold uppercase tracking-widest text-white">System & Developer Artifact Purge</h2>
-            <p class="text-xs text-neutral-500 font-mono mt-0.5">Remove build residue, minidumps, browser caches and temp files.</p>
+            <h2 class="text-sm font-bold uppercase tracking-widest text-white">System, Dev & WinSxS Component Store Purge</h2>
+            <p class="text-xs text-neutral-500 font-mono mt-0.5">Execute DISM component store cleanup, SFC verification, and dev build caches.</p>
           </div>
-          <button onclick="cleanAllTargets()" class="px-4 py-1 bg-white text-black font-semibold text-xs rounded hover:bg-neutral-200 transition-all" data-i18n="cleanAll">
+          <button onclick="cleanAllTargets()" class="px-4 py-1 custom-accent-bg text-black font-semibold text-xs rounded hover:opacity-90 transition-all" data-i18n="cleanAll">
             Purge All
           </button>
+        </div>
+
+        <!-- DISM & SFC Execution Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono">
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 flex flex-col justify-between">
+            <div>
+              <div class="text-[10px] text-neutral-500 uppercase mb-1">WINDOWS COMPONENT STORE</div>
+              <h4 class="text-xs font-bold text-white mb-1">DISM /Online /ComponentCleanup /ResetBase</h4>
+              <p class="text-xs text-neutral-400 mb-3">Permanently cleans superseded Windows update backups from C:\Windows\WinSxS.</p>
+            </div>
+            <button onclick="executeDismCleanup()" class="w-full py-2 custom-accent-bg text-black font-bold text-xs rounded hover:opacity-90 font-sans">
+              Execute WinSxS Clean
+            </button>
+          </div>
+
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 flex flex-col justify-between">
+            <div>
+              <div class="text-[10px] text-neutral-500 uppercase mb-1">SYSTEM INTEGRITY</div>
+              <h4 class="text-xs font-bold text-white mb-1">SFC /ScanNow System Verification</h4>
+              <p class="text-xs text-neutral-400 mb-3">Scans all protected Windows operating system files and repairs corrupt entries.</p>
+            </div>
+            <button onclick="executeSfcScan()" class="w-full py-2 bg-onyx-surface border border-neutral-800 hover:border-neutral-600 text-white font-bold text-xs rounded font-sans">
+              Run SFC Scan
+            </button>
+          </div>
         </div>
 
         <div id="cleaner-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -480,7 +718,7 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- TAB 8: ZERO-FILL SHREDDER                               -->
+      <!-- TAB 13: ZERO-FILL SHREDDER                              -->
       <!-- ======================================================= -->
       <section id="view-shredder" class="tab-view hidden space-y-5">
         <div>
@@ -488,7 +726,7 @@
           <p class="text-xs text-neutral-500 font-mono mt-0.5">Physically overwrites sector bytes with 0x00 before unlinking.</p>
         </div>
 
-        <div class="bg-onyx-card border border-onyx-border rounded-lg p-6 shadow-onyx-card max-w-lg mx-auto text-left space-y-4 font-mono">
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-6 max-w-lg mx-auto text-left space-y-4 font-mono">
           <div class="text-xs text-neutral-400 leading-relaxed">
             Specify an absolute file path. The file will be overwritten with zero bytes in 1MB chunks and unlinked permanently.
           </div>
@@ -500,60 +738,170 @@
       </section>
 
       <!-- ======================================================= -->
-      <!-- TAB 9: CUSTOMIZATION STUDIO                             -->
+      <!-- TAB 14: CUSTOMIZATION STUDIO                            -->
       <!-- ======================================================= -->
       <section id="view-customization" class="tab-view hidden space-y-5">
         <div>
-          <h2 class="text-sm font-bold uppercase tracking-widest text-white">Typography & Appearance</h2>
-          <p class="text-xs text-neutral-500 font-mono mt-0.5">Select interface typography and contrast accents.</p>
+          <h2 class="text-sm font-bold uppercase tracking-widest text-white">Visual Customization & Elevation Studio</h2>
+          <p class="text-xs text-neutral-500 font-mono mt-0.5">Configure monochrome tones, custom card shadows, edge geometries, and typography.</p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Typography -->
-          <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300 font-mono">Interface Font</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono">
+          
+          <!-- 1. Monochrome & Accent Matrix -->
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300">01 / Monochrome & Accent Tones</h3>
             <div class="grid grid-cols-2 gap-2 text-xs">
-              <button onclick="setFontFamily('Inter')" class="font-btn p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 font-['Inter'] text-left">Inter Modern</button>
-              <button onclick="setFontFamily('Plus Jakarta Sans')" class="font-btn p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 font-['Plus_Jakarta_Sans'] text-left">Plus Jakarta</button>
-              <button onclick="setFontFamily('Outfit')" class="font-btn p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 font-['Outfit'] text-left">Outfit Clean</button>
-              <button onclick="setFontFamily('JetBrains Mono')" class="font-btn p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 font-['JetBrains_Mono'] text-left">JetBrains Mono</button>
+              <button onclick="setAccentColor('#ffffff', 'rgba(255,255,255,0.15)')" class="p-2.5 rounded bg-white text-black font-bold text-left">
+                Pure White (100%)
+              </button>
+              <button onclick="setAccentColor('#e2e8f0', 'rgba(226,232,240,0.12)')" class="p-2.5 rounded bg-slate-200 text-black font-bold text-left">
+                Titanium Silver
+              </button>
+              <button onclick="setAccentColor('#94a3b8', 'rgba(148,163,184,0.12)')" class="p-2.5 rounded bg-slate-400 text-black font-bold text-left">
+                Cool Slate
+              </button>
+              <button onclick="setAccentColor('#737373', 'rgba(115,115,115,0.12)')" class="p-2.5 rounded bg-neutral-500 text-white font-bold text-left">
+                Charcoal Neutral
+              </button>
+              <button onclick="setAccentColor('#38bdf8', 'rgba(56,189,248,0.25)')" class="p-2.5 rounded bg-sky-400 text-black font-bold text-left">
+                Cyber Sky
+              </button>
+              <button onclick="setAccentColor('#10b981', 'rgba(16,185,129,0.25)')" class="p-2.5 rounded bg-emerald-500 text-black font-bold text-left">
+                Terminal Emerald
+              </button>
+              <button onclick="setAccentColor('#f59e0b', 'rgba(245,158,11,0.25)')" class="p-2.5 rounded bg-amber-500 text-black font-bold text-left">
+                Amber Gold
+              </button>
+              <button onclick="setAccentColor('#ef4444', 'rgba(239,68,68,0.25)')" class="p-2.5 rounded bg-red-500 text-white font-bold text-left">
+                Crimson Red
+              </button>
             </div>
           </div>
 
-          <!-- Accent Palette -->
-          <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300 font-mono">Monochrome / Accents</h3>
-            <div class="grid grid-cols-3 gap-2">
-              <button onclick="setAccentColor('#ffffff')" class="p-2 rounded bg-white text-black font-semibold text-xs">Pure White</button>
-              <button onclick="setAccentColor('#e5e5e5')" class="p-2 rounded bg-neutral-300 text-black font-semibold text-xs">Neutral Gray</button>
-              <button onclick="setAccentColor('#38bdf8')" class="p-2 rounded bg-sky-400 text-black font-semibold text-xs">Sky Blue</button>
-              <button onclick="setAccentColor('#10b981')" class="p-2 rounded bg-emerald-500 text-black font-semibold text-xs">Emerald</button>
-              <button onclick="setAccentColor('#a855f7')" class="p-2 rounded bg-purple-500 text-white font-semibold text-xs">Violet</button>
-              <button onclick="setAccentColor('#ef4444')" class="p-2 rounded bg-red-500 text-white font-semibold text-xs">Crimson</button>
+          <!-- 2. Shadow & Elevation Matrix -->
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300">02 / Shadow & Elevation Styles</h3>
+            <div class="grid grid-cols-1 gap-2 text-xs">
+              <button onclick="setCardShadow('none')" class="p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 text-left text-neutral-300 hover:text-white">
+                Flat OLED (0px Elevation - Pure Minimalist)
+              </button>
+              <button onclick="setCardShadow('soft')" class="p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 text-left text-neutral-300 hover:text-white">
+                Soft Diffusion (Subtle 4px Ambient Drop)
+              </button>
+              <button onclick="setCardShadow('deep')" class="p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 text-left text-neutral-300 hover:text-white">
+                Elevated Contrast (Deep 14px High-Depth Shadow)
+              </button>
+              <button onclick="setCardShadow('glow')" class="p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 text-left text-neutral-300 hover:text-white">
+                Ambient Glow Aura (Monochrome Luminescence)
+              </button>
             </div>
           </div>
+
+          <!-- 3. Corner Radius Geometry -->
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300">03 / Corner Radius Geometry</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button onclick="setCornerRadius('0px')" class="p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 text-left text-neutral-300 hover:text-white">
+                Industrial Square (0px)
+              </button>
+              <button onclick="setCornerRadius('4px')" class="p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 text-left text-neutral-300 hover:text-white">
+                Subtle Curve (4px)
+              </button>
+              <button onclick="setCornerRadius('8px')" class="p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 text-left text-neutral-300 hover:text-white">
+                Standard Modern (8px)
+              </button>
+              <button onclick="setCornerRadius('16px')" class="p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 text-left text-neutral-300 hover:text-white">
+                Rounded Aero (16px)
+              </button>
+            </div>
+          </div>
+
+          <!-- 4. Typography Engine -->
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300">04 / Typography Architecture</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button onclick="setFontFamily('Inter')" class="font-btn p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 font-['Inter'] text-left text-neutral-300 hover:text-white">
+                Inter Sans
+              </button>
+              <button onclick="setFontFamily('Plus Jakarta Sans')" class="font-btn p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 font-['Plus_Jakarta_Sans'] text-left text-neutral-300 hover:text-white">
+                Plus Jakarta
+              </button>
+              <button onclick="setFontFamily('Space Grotesk')" class="font-btn p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 font-['Space_Grotesk'] text-left text-neutral-300 hover:text-white">
+                Space Grotesk
+              </button>
+              <button onclick="setFontFamily('JetBrains Mono')" class="font-btn p-2.5 rounded bg-onyx-surface border border-neutral-800 hover:border-neutral-500 font-['JetBrains_Mono'] text-left text-neutral-300 hover:text-white">
+                JetBrains Mono
+              </button>
+            </div>
+          </div>
+
         </div>
       </section>
 
       <!-- ======================================================= -->
-      <!-- TAB 10: SETTINGS                                        -->
+      <!-- TAB 15: SETTINGS, AUTOMATION & HEALTH CERTIFICATE       -->
       <!-- ======================================================= -->
       <section id="view-settings" class="tab-view hidden space-y-5">
         <div>
-          <h2 class="text-sm font-bold uppercase tracking-widest text-white">System Settings & Status</h2>
-          <p class="text-xs text-neutral-500 font-mono mt-0.5">Kernel permissions, update verification, and runtime metrics.</p>
+          <h2 class="text-sm font-bold uppercase tracking-widest text-white">System Integrations & Hardware Certificate</h2>
+          <p class="text-xs text-neutral-500 font-mono mt-0.5">Shell registry context menus, autonomous daemon rules, and system certificate generation.</p>
         </div>
 
-        <div class="bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card max-w-lg space-y-3 text-xs font-mono">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 font-mono">
+          <!-- Shell Context Menu Box -->
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 space-y-3 text-xs">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300">Windows Explorer Shell Integration</h3>
+            <p class="text-neutral-400">Adds right-click options to inspect directories in Onyx Treemap and perform zero-fill file shredding.</p>
+            <div class="flex items-center gap-2 pt-2">
+              <button onclick="registerShellMenus()" class="px-3 py-1.5 custom-accent-bg text-black font-bold rounded hover:opacity-90 transition-all font-sans">
+                Register Shell Menus
+              </button>
+              <button onclick="unregisterShellMenus()" class="px-3 py-1.5 bg-onyx-surface border border-neutral-800 text-neutral-400 hover:text-white rounded">
+                Unregister
+              </button>
+            </div>
+          </div>
+
+          <!-- Auto-Pilot Daemon Box -->
+          <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 space-y-3 text-xs">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300">Autonomous Auto-Pilot Daemon</h3>
+            <p class="text-neutral-400">Silently monitors system thresholds in background loop:</p>
+            <div class="space-y-1.5 text-[11px] text-neutral-300">
+              <div>- Auto-Purge RAM Working Sets when usage > 85%</div>
+              <div>- Auto-Purge Windows Temp when drive free &lt; 15 GB</div>
+              <div>- Scheduled SSD TRIM dispatch</div>
+            </div>
+            <button onclick="toggleAutoPilot()" id="btn-autopilot" class="mt-2 px-3 py-1.5 bg-neutral-900 border border-neutral-700 text-white font-bold rounded font-sans">
+              Auto-Pilot: Active
+            </button>
+          </div>
+        </div>
+
+        <!-- System Audit & Health Certificate Generator -->
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 space-y-3 text-xs font-mono">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-300">Hardware Audit & Health Certificate</h3>
+              <p class="text-neutral-400 mt-1">Generates a formal system specification & health certificate for resale or IT verification.</p>
+            </div>
+            <button onclick="generateHealthCertificate()" class="px-4 py-2 custom-accent-bg text-black font-bold rounded hover:opacity-90 font-sans">
+              Generate Certificate
+            </button>
+          </div>
+        </div>
+
+        <!-- Release Info -->
+        <div class="onyx-dynamic-card bg-onyx-card border border-onyx-border p-4 max-w-lg space-y-3 text-xs font-mono">
           <div class="flex items-center justify-between py-1.5 border-b border-neutral-900">
             <span class="text-neutral-400">Release Version</span>
-            <span class="text-white font-bold">5.0.0 (Onyx Suite)</span>
+            <span class="text-white font-bold">6.0.0 (Onyx Release Candidate Master)</span>
           </div>
           <div class="flex items-center justify-between py-1.5 border-b border-neutral-900">
             <span class="text-neutral-400">Process Authority</span>
             <span class="text-neutral-200 font-bold">Administrator (Elevated)</span>
           </div>
-          <button onclick="checkForUpdates()" class="w-full mt-2 py-2 bg-white text-black font-semibold rounded hover:bg-neutral-200 transition-all font-sans">
+          <button onclick="checkForUpdates()" class="w-full mt-2 py-2 custom-accent-bg text-black font-semibold rounded hover:opacity-90 transition-all font-sans">
             Verify Engine Updates
           </button>
         </div>
