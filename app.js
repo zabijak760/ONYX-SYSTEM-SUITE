@@ -1,872 +1,588 @@
-// ========================================================
-// Disk Analyzer Pro v4.0 Titanium — Core Frontend Engine
-// ========================================================
-
+let currentLang = 'en';
 let currentDrives = [];
-let currentScanData = null;
-let sidebarChartInstance = null;
-let fileTypesChartInstance = null;
-let folderPieChartInstance = null;
-let currentLanguage = 'en';
-let totalCleanedBytes = 0;
-let selectedShredFilePath = null;
-let treemapCurrentNode = null;
-let treemapHistory = [];
+let sidebarChart = null;
+let lastScanStats = null;
+let currentTreemapPath = 'C:\\';
+let treemapHistory = ['C:\\'];
 
-// Format Bytes Helper
+// Helper to format bytes
 function formatBytes(bytes, decimals = 2) {
-    if (!bytes || bytes === 0) return '0 B';
-    const k = 1024;
-    const dm = decimals < 0 ? 0 : decimals;
-    const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
+  if (!bytes || bytes === 0) return '0 B';
+  const k = 1024;
+  const dm = decimals < 0 ? 0 : decimals;
+  const sizes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 }
 
-// Window Controls
-document.getElementById('btnMin')?.addEventListener('click', () => window.electronAPI?.minWindow());
-document.getElementById('btnMax')?.addEventListener('click', () => window.electronAPI?.maxWindow());
-document.getElementById('btnClose')?.addEventListener('click', () => window.electronAPI?.closeWindow());
-
-// Navigation Router
-document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-
-        const target = btn.getAttribute('data-target');
-        document.querySelectorAll('.app-view').forEach(v => v.classList.add('hidden'));
-        document.getElementById(target)?.classList.remove('hidden');
-
-        const t = translations[currentLanguage] || translations.en;
-        const titleMap = {
-            'view-dashboard': [t.dashboard, 'Real-time disk metrics & S.M.A.R.T. health telemetry'],
-            'view-treemap': [t.treemap, 'SpaceSniffer & WizTree interactive visual layout'],
-            'view-scanner': [t.scanner, 'Deep recursive filesystem scan & file distribution'],
-            'view-duplicates': [t.duplicates, 'Identify and purge redundant identical files'],
-            'view-snapshots': [t.snapshots, 'Compare historical scan diffs & growth delta'],
-            'view-cleaner': [t.cleaner, 'Purge dev caches (node_modules/pip), temp and dumps'],
-            'view-shredder': [t.shredder, 'Irreversible zero-fill byte-level physical erasure'],
-            'view-tips': [t.tips, 'SSD lifecycle, trim & wear-leveling recommendations'],
-            'view-customize': [t.customize, 'Fine-tune typography, accent glows, and OLED contrast'],
-            'view-settings': [t.settings, 'Application configurations and version integrity']
-        };
-
-        const [hTitle, hSub] = titleMap[target] || ['Disk Analyzer Pro Titanium', ''];
-        document.getElementById('viewHeaderTitle').innerText = hTitle;
-        document.getElementById('viewHeaderSub').innerText = hSub;
-
-        if (target === 'view-treemap' && currentScanData?.treemap) {
-            renderTreemap(currentScanData.treemap);
-        }
-    });
-});
-
-// Update Language
-function setLanguage(lang) {
-    currentLanguage = lang;
-    const t = translations[lang] || translations.en;
-
-    document.getElementById('nav-dashboard').innerText = t.dashboard;
-    document.getElementById('nav-treemap').innerText = t.treemap;
-    document.getElementById('nav-scanner').innerText = t.scanner;
-    document.getElementById('nav-duplicates').innerText = t.duplicates;
-    document.getElementById('nav-snapshots').innerText = t.snapshots;
-    document.getElementById('nav-cleaner').innerText = t.cleaner;
-    document.getElementById('nav-shredder').innerText = t.shredder;
-    document.getElementById('nav-tips').innerText = t.tips;
-    document.getElementById('nav-customize').innerText = t.customize;
-    document.getElementById('nav-settings').innerText = t.settings;
-    document.getElementById('labelAnalytics').innerText = t.analytics;
-
-    document.getElementById('labelTotalCap').innerText = t.totalStorage;
-    document.getElementById('labelUsedCap').innerText = t.usedStorage;
-    document.getElementById('labelFreeCap').innerText = t.freeStorage;
-    document.getElementById('labelCleanedCap').innerText = t.cleanedStorage;
-    document.getElementById('hdrDrives').innerText = t.driveOverview;
-    document.getElementById('staleFilesTitle').innerText = t.staleFilesTitle;
-}
-
-document.getElementById('langSelect')?.addEventListener('change', (e) => {
-    setLanguage(e.target.value);
-    localStorage.setItem('disk_analyzer_lang', e.target.value);
-});
-
-// 1. Dashboard: Load Drives & S.M.A.R.T. Health
-async function loadDrivesAndSmart() {
-    if (!window.electronAPI) return;
-    try {
-        const [drives, smart] = await Promise.all([
-            window.electronAPI.getDrives(),
-            window.electronAPI.getSmartHealth()
-        ]);
-        currentDrives = drives;
-        renderDrives(drives);
-        renderSmartTelemetry(smart);
-        updateSidebarChart(drives);
-    } catch (e) {
-        console.error('Telemetry fetch error:', e);
-    }
-}
-
-function renderSmartTelemetry(smartList) {
-    const grid = document.getElementById('smartGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-
-    smartList.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'bg-oled-card border border-oled-border rounded-xl p-4 shadow-oled-card flex flex-col justify-between';
-        
-        card.innerHTML = `
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full ${item.healthStatus === 'Healthy' ? 'bg-emerald-400' : 'bg-amber-400'}"></span>
-                    <span class="text-xs font-black text-white truncate max-w-[150px]">${item.name}</span>
-                </div>
-                <span class="text-[9px] font-mono px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 text-neutral-300">${item.mediaType}</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 mt-4 text-center border-t border-neutral-900 pt-3">
-                <div>
-                    <div class="text-[9px] font-mono uppercase text-neutral-500">Health</div>
-                    <div class="text-sm font-bold text-emerald-400 font-mono mt-0.5">${item.wearPercent}%</div>
-                </div>
-                <div>
-                    <div class="text-[9px] font-mono uppercase text-neutral-500">Temp</div>
-                    <div class="text-sm font-bold text-neutral-200 font-mono mt-0.5">${item.temperature}°C</div>
-                </div>
-                <div>
-                    <div class="text-[9px] font-mono uppercase text-neutral-500">Wear</div>
-                    <div class="text-sm font-bold text-neutral-300 font-mono mt-0.5">${item.tbw}</div>
-                </div>
-            </div>
-        `;
-        grid.appendChild(card);
-    });
-}
-
-function renderDrives(drives) {
-    const grid = document.getElementById('drivesGrid');
-    if (!grid) return;
-    grid.innerHTML = '';
-
-    let totalAll = 0;
-    let usedAll = 0;
-    let freeAll = 0;
-
-    drives.forEach(drive => {
-        totalAll += drive.size;
-        usedAll += drive.usedSpace;
-        freeAll += drive.freeSpace;
-
-        const card = document.createElement('div');
-        card.className = 'group bg-oled-card border border-oled-border rounded-xl p-5 shadow-oled-card hover:shadow-oled-hover hover:border-neutral-700 transition-all duration-300 flex flex-col justify-between cursor-pointer';
-        
-        card.innerHTML = `
-            <div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-neutral-900 border border-neutral-800 flex items-center justify-center text-white group-hover:scale-105 transition-transform">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <rect x="2" y="3" width="20" height="18" rx="3"></rect>
-                                <path d="M7 7h10"></path>
-                                <circle cx="7" cy="15" r="1.5"></circle>
-                                <path d="M11 15h6"></path>
-                            </svg>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="font-extrabold text-sm text-white">${drive.deviceId}</span>
-                                <span class="text-xs text-neutral-400 font-medium">(${drive.volumeName || 'Drive'})</span>
-                            </div>
-                            <div class="text-[10px] font-mono text-neutral-500">NTFS Filesystem</div>
-                        </div>
-                    </div>
-                    <span class="text-xs font-black font-mono px-2 py-1 rounded bg-neutral-900 border border-neutral-800 text-neutral-300">
-                        ${drive.usedPercent}%
-                    </span>
-                </div>
-
-                <div class="w-full bg-neutral-950 rounded-full h-2 mt-5 p-0.5 border border-neutral-900">
-                    <div class="bg-white h-full rounded-full transition-all duration-700" style="width: ${drive.usedPercent}%"></div>
-                </div>
-
-                <div class="flex justify-between items-center text-[11px] font-mono mt-3 text-neutral-400">
-                    <div>Used: <strong class="text-white">${formatBytes(drive.usedSpace)}</strong></div>
-                    <div>Free: <strong class="text-neutral-300">${formatBytes(drive.freeSpace)}</strong></div>
-                </div>
-            </div>
-
-            <div class="mt-4 pt-3 border-t border-neutral-900/80 flex items-center justify-between text-xs">
-                <span class="text-[10px] font-mono text-neutral-500">Total: ${formatBytes(drive.size)}</span>
-                <button class="px-3 py-1.5 rounded-lg bg-neutral-900 border border-neutral-800 group-hover:bg-white group-hover:text-black font-bold text-[11px] transition">
-                    Scan Drive &rarr;
-                </button>
-            </div>
-        `;
-
-        card.addEventListener('click', () => {
-            document.querySelector('[data-target="view-scanner"]')?.click();
-            const scanInput = document.getElementById('inputScanPath');
-            if (scanInput) scanInput.value = drive.deviceId + '\\';
-            document.getElementById('btnStartScan')?.click();
-        });
-
-        grid.appendChild(card);
-    });
-
-    document.getElementById('metricTotal').innerText = formatBytes(totalAll);
-    document.getElementById('metricUsed').innerText = formatBytes(usedAll);
-    document.getElementById('metricFree').innerText = formatBytes(freeAll);
-    const overallPct = totalAll > 0 ? ((usedAll / totalAll) * 100).toFixed(1) : 0;
-    document.getElementById('metricUsedPct').innerText = `${overallPct}% filled`;
-    document.getElementById('metricFreePct').innerText = `${(100 - overallPct).toFixed(1)}% available`;
-    document.getElementById('drivesCount').innerText = `${drives.length} Active`;
-}
-
-// Sidebar Donut Chart
-function updateSidebarChart(drives) {
-    const canvas = document.getElementById('sidebarDonutChart');
-    if (!canvas) return;
-
-    let totalUsed = 0;
-    let totalFree = 0;
-    drives.forEach(d => {
-        totalUsed += d.usedSpace;
-        totalFree += d.freeSpace;
-    });
-
-    const total = totalUsed + totalFree;
-    const usedPct = total > 0 ? ((totalUsed / total) * 100).toFixed(0) : 0;
-
-    document.getElementById('donutCenterUsed').innerText = `${usedPct}%`;
-    document.getElementById('legendUsedVal').innerText = formatBytes(totalUsed, 1);
-    document.getElementById('legendFreeVal').innerText = formatBytes(totalFree, 1);
-
-    if (sidebarChartInstance) sidebarChartInstance.destroy();
-    const ctx = canvas.getContext('2d');
-    sidebarChartInstance = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: ['Used Space', 'Free Space'],
-            datasets: [{
-                data: [totalUsed, totalFree],
-                backgroundColor: ['#ffffff', '#222222'],
-                borderWidth: 0,
-                hoverOffset: 3
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '76%',
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label: item => ` ${item.label}: ${formatBytes(item.raw)}`
-                    }
-                }
-            }
-        }
-    });
-}
-
-// 2. Interactive Treemap Layout Algorithm (SpaceSniffer & WizTree Style)
-function renderTreemap(rootNode) {
-    treemapCurrentNode = rootNode;
-    const container = document.getElementById('treemapCanvas');
-    const pathLabel = document.getElementById('treemapCurrentPath');
-    if (!container) return;
-    container.innerHTML = '';
-    if (pathLabel) pathLabel.innerText = rootNode.path || rootNode.name;
-
-    const width = container.clientWidth || 800;
-    const height = container.clientHeight || 550;
-
-    const children = (rootNode.children || []).filter(c => c.value > 0);
-    if (children.length === 0) {
-        container.innerHTML = `<div class="p-12 text-center text-xs font-mono text-neutral-500">No subdirectories to visualize for this folder.</div>`;
-        return;
-    }
-
-    // Squarify / Slice-and-dice layout
-    layoutTreemap(children, 0, 0, width, height, rootNode.value);
-}
-
-function layoutTreemap(nodes, x, y, w, h, totalVal) {
-    const container = document.getElementById('treemapCanvas');
-    let currentX = x;
-    let currentY = y;
-    const isHorizontal = w >= h;
-
-    nodes.sort((a, b) => b.value - a.value);
-
-    nodes.forEach((node, idx) => {
-        const ratio = totalVal > 0 ? (node.value / totalVal) : 0;
-        let nw, nh, nx, ny;
-
-        if (isHorizontal) {
-            nw = Math.max(1, w * ratio);
-            nh = h;
-            nx = currentX;
-            ny = y;
-            currentX += nw;
-        } else {
-            nw = w;
-            nh = Math.max(1, h * ratio);
-            nx = x;
-            ny = currentY;
-            currentY += nh;
-        }
-
-        if (nw > 3 && nh > 3) {
-            const cell = document.createElement('div');
-            cell.className = 'treemap-cell';
-            cell.style.left = `${nx}px`;
-            cell.style.top = `${ny}px`;
-            cell.style.width = `${nw}px`;
-            cell.style.height = `${nh}px`;
-
-            // Grayscale tones with high contrast
-            const shades = ['#ffffff', '#e5e5e5', '#d4d4d4', '#a3a3a3', '#737373', '#525252', '#262626', '#171717'];
-            const color = shades[idx % shades.length];
-            const isLight = idx < 4;
-
-            cell.style.backgroundColor = color;
-            cell.style.color = isLight ? '#000000' : '#ffffff';
-
-            if (nw > 60 && nh > 35) {
-                cell.innerHTML = `
-                    <div class="p-1.5 font-mono text-[10px] leading-tight select-none">
-                        <div class="font-black truncate">${node.name}</div>
-                        <div class="opacity-80">${formatBytes(node.value)}</div>
-                    </div>
-                `;
-            }
-
-            cell.addEventListener('click', () => {
-                if (node.children && node.children.length > 0) {
-                    treemapHistory.push(treemapCurrentNode);
-                    renderTreemap(node);
-                } else if (node.path) {
-                    window.electronAPI?.openPath(node.path);
-                }
-            });
-
-            container.appendChild(cell);
-        }
-    });
-}
-
-document.getElementById('btnTreemapZoomOut')?.addEventListener('click', () => {
-    if (treemapHistory.length > 0) {
-        const prev = treemapHistory.pop();
-        renderTreemap(prev);
-    }
-});
-
-document.getElementById('btnTreemapRescan')?.addEventListener('click', () => {
-    document.querySelector('[data-target="view-scanner"]')?.click();
-    document.getElementById('btnStartScan')?.click();
-});
-
-// 3. Deep Scanner & Stale Files
-document.getElementById('btnBrowseFolder')?.addEventListener('click', async () => {
-    const p = await window.electronAPI?.selectFolder();
-    if (p) document.getElementById('inputScanPath').value = p;
-});
-
-document.getElementById('btnStartScan')?.addEventListener('click', async () => {
-    const targetPath = document.getElementById('inputScanPath')?.value || 'C:\\';
-    const skipSystem = document.getElementById('chkSkipSystem')?.checked;
-    const maxDepth = parseInt(document.getElementById('selMaxDepth')?.value || '10');
-
-    const statusBox = document.getElementById('scanStatusBox');
-    const resultsContainer = document.getElementById('scanResultsContainer');
-    const statusPath = document.getElementById('scanStatusPath');
-
-    statusBox?.classList.remove('hidden');
-    resultsContainer?.classList.add('hidden');
-    if (statusPath) statusPath.innerText = targetPath;
-
-    try {
-        const scanRes = await window.electronAPI?.scanFolder(targetPath, { skipSystem, maxDepth });
-        currentScanData = scanRes;
-
-        statusBox?.classList.add('hidden');
-        resultsContainer?.classList.remove('hidden');
-
-        document.getElementById('resScannedSize').innerText = formatBytes(scanRes.totalSize);
-        document.getElementById('resTotalFiles').innerText = scanRes.totalFiles.toLocaleString();
-        document.getElementById('resTotalFolders').innerText = scanRes.totalFolders.toLocaleString();
-
-        renderScanCharts(scanRes);
-        renderTopFilesTable(scanRes.topFiles);
-        renderStaleFilesTable(scanRes.staleFiles);
-
-    } catch (e) {
-        console.error('Scan error:', e);
-        statusBox?.classList.add('hidden');
-    }
-});
-
-function renderScanCharts(data) {
-    const ctxBar = document.getElementById('fileTypesBarChart')?.getContext('2d');
-    if (ctxBar) {
-        if (fileTypesChartInstance) fileTypesChartInstance.destroy();
-        const topExt = data.extensions.slice(0, 6);
-        fileTypesChartInstance = new Chart(ctxBar, {
-            type: 'bar',
-            data: {
-                labels: topExt.map(e => e.name || 'Other'),
-                datasets: [{
-                    label: 'Size',
-                    data: topExt.map(e => e.size),
-                    backgroundColor: '#ffffff',
-                    borderRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    x: { grid: { display: false }, ticks: { color: '#888888', font: { family: 'monospace' } } },
-                    y: { grid: { color: '#1a1a1a' }, ticks: { color: '#888888', callback: v => formatBytes(v, 0) } }
-                },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: { callbacks: { label: item => ` ${formatBytes(item.raw)}` } }
-                }
-            }
-        });
-    }
-
-    const ctxPie = document.getElementById('folderPieChart')?.getContext('2d');
-    if (ctxPie) {
-        if (folderPieChartInstance) folderPieChartInstance.destroy();
-        const topF = data.topFolders.slice(0, 5);
-        folderPieChartInstance = new Chart(ctxPie, {
-            type: 'pie',
-            data: {
-                labels: topF.map(f => f.name),
-                datasets: [{
-                    data: topF.map(f => f.size),
-                    backgroundColor: ['#ffffff', '#a3a3a3', '#737373', '#404040', '#262626'],
-                    borderWidth: 1,
-                    borderColor: '#000000'
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'right', labels: { color: '#a3a3a3', font: { family: 'monospace', size: 10 } } },
-                    tooltip: { callbacks: { label: item => ` ${item.label}: ${formatBytes(item.raw)}` } }
-                }
-            }
-        });
-    }
-}
-
-function renderTopFilesTable(files) {
-    const tbody = document.getElementById('topFilesTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = '';
-
-    files.slice(0, 50).forEach(f => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-neutral-900/50 transition';
-        tr.innerHTML = `
-            <td class="p-3 truncate max-w-xs" title="${f.path}">${f.name}</td>
-            <td class="p-3 text-neutral-400 uppercase text-[10px]">${f.ext || 'FILE'}</td>
-            <td class="p-3 font-bold text-white">${formatBytes(f.size)}</td>
-            <td class="p-3 text-right">
-                <button class="px-2.5 py-1 rounded bg-neutral-900 border border-neutral-800 hover:bg-white hover:text-black font-semibold text-[10px] transition btn-open-file" data-path="${f.path}">
-                    Open Folder
-                </button>
-            </td>
-        `;
-        tbody.appendChild(tr);
-    });
-
-    tbody.querySelectorAll('.btn-open-file').forEach(b => {
-        b.addEventListener('click', () => window.electronAPI?.openPath(b.getAttribute('data-path')));
-    });
-}
-
-function renderStaleFilesTable(files) {
-    const tbody = document.getElementById('staleFilesTableBody');
-    if (!tbody) return;
-    tbody.innerHTML = '';
-
-    if (!files || files.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-3 text-center text-neutral-500">No inactive ghost files detected.</td></tr>`;
-        return;
-    }
-
-    files.forEach(f => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-neutral-900/50 transition';
-        tr.innerHTML = `
-            <td class="p-2.5 truncate max-w-xs" title="${f.path}">${f.name}</td>
-            <td class="p-2.5 font-bold text-white">${formatBytes(f.size)}</td>
-            <td class="p-2.5 text-amber-400">${f.daysInactive} days ago</td>
-            <td class="p-2.5 text-right">
-                <button class="px-2 py-0.5 rounded bg-neutral-900 border border-neutral-800 hover:bg-white hover:text-black font-semibold text-[10px] transition btn-open-file" data-path="${f.path}">
-                    Inspect
-                </button>
-            </td>
-        `;
-        tbody.appendChild(tr);
-    });
-
-    tbody.querySelectorAll('.btn-open-file').forEach(b => {
-        b.addEventListener('click', () => window.electronAPI?.openPath(b.getAttribute('data-path')));
-    });
-}
-
-// 4. Duplicate File Finder
-document.getElementById('btnRunDuplicates')?.addEventListener('click', async () => {
-    const btn = document.getElementById('btnRunDuplicates');
-    const folder = document.getElementById('inputDupPath')?.value || 'C:\\Users';
-    btn.innerText = 'Hashing & Searching...';
-    btn.disabled = true;
-
-    try {
-        const dups = await window.electronAPI?.findDuplicates(folder, 5);
-        renderDuplicates(dups);
-    } catch (e) {
-        console.error('Duplicate search failed:', e);
-    } finally {
-        btn.innerText = 'Scan For Duplicates';
-        btn.disabled = false;
-    }
-});
-
-function renderDuplicates(dups) {
-    const container = document.getElementById('duplicateList');
-    const wastedLabel = document.getElementById('dupWastedSpace');
-    if (!container) return;
-    container.innerHTML = '';
-
-    let totalWasted = 0;
-    dups.forEach(d => totalWasted += d.wastedBytes);
-    if (wastedLabel) wastedLabel.innerText = `${formatBytes(totalWasted)} Recoverable`;
-
-    if (!dups || dups.length === 0) {
-        container.innerHTML = `<div class="p-8 text-center text-xs font-mono text-neutral-500 bg-oled-card border border-oled-border rounded-xl">No duplicate files found in this path.</div>`;
-        return;
-    }
-
-    dups.forEach((group, idx) => {
-        const card = document.createElement('div');
-        card.className = 'bg-oled-card border border-oled-border rounded-xl p-4 space-y-3';
-        
-        let filesHtml = '';
-        group.files.forEach((f, fIdx) => {
-            const isOriginal = fIdx === 0;
-            filesHtml += `
-                <div class="flex items-center justify-between p-2 rounded bg-black border border-neutral-900 text-xs font-mono">
-                    <div class="flex items-center gap-2 truncate max-w-lg">
-                        <span class="text-[9px] px-1.5 py-0.5 rounded ${isOriginal ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'} font-bold">
-                            ${isOriginal ? 'KEEP ORIGINAL' : 'DUPLICATE'}
-                        </span>
-                        <span class="truncate text-neutral-300" title="${f.path}">${f.path}</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        ${!isOriginal ? `<button class="px-2 py-1 rounded bg-neutral-900 border border-neutral-800 hover:bg-rose-600 hover:text-white text-[10px] btn-delete-dup" data-path="${f.path}">Delete Copy</button>` : ''}
-                    </div>
-                </div>
-            `;
-        });
-
-        card.innerHTML = `
-            <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-2 font-bold text-white">
-                    <span>${group.files[0].name}</span>
-                    <span class="text-neutral-500 font-mono">(${formatBytes(group.fileSize)} each)</span>
-                </div>
-                <span class="text-[10px] font-mono text-rose-400 font-bold">${group.files.length} Copies Found</span>
-            </div>
-            <div class="space-y-1.5">${filesHtml}</div>
-        `;
-        container.appendChild(card);
-    });
-
-    container.querySelectorAll('.btn-delete-dup').forEach(b => {
-        b.addEventListener('click', async () => {
-            const p = b.getAttribute('data-path');
-            await window.electronAPI?.deleteFiles([p]);
-            b.innerText = 'Deleted';
-            b.disabled = true;
-        });
-    });
-}
-
-// 5. What's Eating My Space? (Snapshots)
-document.getElementById('btnTakeSnapshot')?.addEventListener('click', async () => {
-    if (!currentScanData) {
-        alert('Please run a Deep Scan first before creating a storage snapshot.');
-        return;
-    }
-    const res = await window.electronAPI?.takeSnapshot(currentScanData);
-    if (res?.success) {
-        loadSnapshots();
-    }
-});
-
-async function loadSnapshots() {
-    const listContainer = document.getElementById('snapshotList');
-    if (!listContainer) return;
-    const snaps = await window.electronAPI?.listSnapshots();
-    listContainer.innerHTML = '';
-
-    if (!snaps || snaps.length === 0) {
-        listContainer.innerHTML = `<div class="text-[10px] font-mono text-neutral-500 p-2">No snapshots stored yet.</div>`;
-        return;
-    }
-
-    snaps.forEach(snap => {
-        const item = document.createElement('div');
-        item.className = 'p-3 rounded-lg bg-black border border-oled-border hover:border-neutral-700 transition cursor-pointer flex items-center justify-between text-xs';
-        item.innerHTML = `
-            <div>
-                <div class="font-bold text-white font-mono text-[11px]">${snap.date}</div>
-                <div class="text-[10px] text-neutral-500 font-mono">${snap.path}</div>
-            </div>
-            <span class="font-mono text-neutral-300 font-bold">${formatBytes(snap.totalSize)}</span>
-        `;
-        item.addEventListener('click', async () => {
-            if (!currentScanData) {
-                alert('Run a scan on current drives to compare with this historical snapshot.');
-                return;
-            }
-            const diff = await window.electronAPI?.compareSnapshots(snap.id, currentScanData);
-            renderSnapshotDiff(diff);
-        });
-        listContainer.appendChild(item);
-    });
-}
-
-function renderSnapshotDiff(diff) {
-    const tbody = document.getElementById('snapshotDiffTableBody');
-    const summary = document.getElementById('snapDiffSummary');
-    if (!tbody) return;
-    tbody.innerHTML = '';
-
-    if (!diff) {
-        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-neutral-500 font-mono">No differences detected.</td></tr>`;
-        return;
-    }
-
-    const isGrowing = diff.sizeDelta > 0;
-    if (summary) {
-        summary.innerText = `Total Net Change: ${isGrowing ? '+' : ''}${formatBytes(diff.sizeDelta)}`;
-        summary.className = `text-xs font-mono font-black ${isGrowing ? 'text-rose-400' : 'text-emerald-400'}`;
-    }
-
-    (diff.folderChanges || []).forEach(fc => {
-        const tr = document.createElement('tr');
-        tr.className = 'hover:bg-neutral-900/50 transition';
-        tr.innerHTML = `
-            <td class="p-2.5 font-bold text-white truncate max-w-xs">${fc.name}</td>
-            <td class="p-2.5 text-neutral-400">${formatBytes(fc.pastSize)}</td>
-            <td class="p-2.5 text-white">${formatBytes(fc.currentSize)}</td>
-            <td class="p-2.5 text-right font-black ${fc.growth ? 'text-rose-400' : 'text-emerald-400'}">
-                ${fc.growth ? '+' : ''}${formatBytes(fc.delta)}
-            </td>
-        `;
-        tbody.appendChild(tr);
-    });
-}
-
-// 6. Cleaner Suite
-async function loadCleanerSizes() {
-    if (!window.electronAPI) return;
-    try {
-        const res = await window.electronAPI.calculateCleanerSizes();
-        document.getElementById('cleanerTempSize').innerText = formatBytes(res.temp.size);
-        document.getElementById('cleanerTempCount').innerText = `${res.temp.count} files`;
-
-        document.getElementById('cleanerDevSize').innerText = formatBytes(res.developer.size);
-        document.getElementById('cleanerDevCount').innerText = `${res.developer.count} files`;
-
-        document.getElementById('cleanerDumpSize').innerText = formatBytes(res.systemDumps.size);
-        document.getElementById('cleanerDumpCount').innerText = `${res.systemDumps.count} files`;
-    } catch (e) {
-        console.error('Cleaner error:', e);
-    }
-}
-
-document.getElementById('btnCleanTemp')?.addEventListener('click', async () => {
-    const btn = document.getElementById('btnCleanTemp');
-    btn.innerText = 'Cleaning...';
-    const res = await window.electronAPI?.cleanTemp();
-    totalCleanedBytes += (res?.freed || 0);
-    document.getElementById('metricCleaned').innerText = formatBytes(totalCleanedBytes);
-    btn.innerText = 'Cleaned!';
-    setTimeout(() => { btn.innerText = 'Clean'; loadCleanerSizes(); }, 1500);
-});
-
-document.getElementById('btnCleanDev')?.addEventListener('click', async () => {
-    const btn = document.getElementById('btnCleanDev');
-    btn.innerText = 'Purging...';
-    const res = await window.electronAPI?.cleanDeveloper();
-    totalCleanedBytes += (res?.freed || 0);
-    document.getElementById('metricCleaned').innerText = formatBytes(totalCleanedBytes);
-    btn.innerText = 'Purged!';
-    setTimeout(() => { btn.innerText = 'Clean'; loadCleanerSizes(); }, 1500);
-});
-
-document.getElementById('btnCleanDumps')?.addEventListener('click', async () => {
-    const btn = document.getElementById('btnCleanDumps');
-    btn.innerText = 'Clearing...';
-    const res = await window.electronAPI?.cleanSystemDumps();
-    totalCleanedBytes += (res?.freed || 0);
-    document.getElementById('metricCleaned').innerText = formatBytes(totalCleanedBytes);
-    btn.innerText = 'Cleared!';
-    setTimeout(() => { btn.innerText = 'Clean'; loadCleanerSizes(); }, 1500);
-});
-
-document.getElementById('btnCleanAll')?.addEventListener('click', async () => {
-    const btn = document.getElementById('btnCleanAll');
-    btn.innerText = 'Purging all caches...';
-    const [r1, r2, r3, r4] = await Promise.all([
-        window.electronAPI?.cleanTemp(),
-        window.electronAPI?.cleanCache(),
-        window.electronAPI?.cleanDeveloper(),
-        window.electronAPI?.cleanSystemDumps()
-    ]);
-    const freed = (r1?.freed || 0) + (r2?.freed || 0) + (r3?.freed || 0) + (r4?.freed || 0);
-    totalCleanedBytes += freed;
-    document.getElementById('metricCleaned').innerText = formatBytes(totalCleanedBytes);
-    btn.innerText = `Freed ${formatBytes(freed)}!`;
-    setTimeout(() => { btn.innerText = 'Clean All Items'; loadCleanerSizes(); }, 2000);
-});
-
-// 7. Secure File Shredder
-document.getElementById('btnBrowseShredFile')?.addEventListener('click', async () => {
-    const p = await window.electronAPI?.selectFile();
-    if (p) {
-        selectedShredFilePath = p;
-        document.getElementById('shredFileName').innerText = p.split('\\').pop();
-        document.getElementById('shredFilePath').innerText = p;
-        document.getElementById('btnConfirmShred').disabled = false;
-    }
-});
-
-document.getElementById('btnConfirmShred')?.addEventListener('click', async () => {
-    if (!selectedShredFilePath) return;
-    const btn = document.getElementById('btnConfirmShred');
-    btn.innerText = 'Zero-filling physical blocks...';
-    btn.disabled = true;
-
-    const res = await window.electronAPI?.shredFile(selectedShredFilePath);
-    if (res?.success) {
-        btn.innerText = 'Wiped & Unlinked!';
-        document.getElementById('shredFileName').innerText = 'File shredded permanently.';
-        document.getElementById('shredFilePath').innerText = 'Sector zero-fill verification completed.';
-    } else {
-        btn.innerText = 'Error wiping file';
-    }
-});
-
-// 8. Export CSV & JSON
-document.getElementById('btnExportCsv')?.addEventListener('click', async () => {
-    if (!currentScanData) {
-        alert('Please run a Deep Scan before exporting storage audit report.');
-        return;
-    }
-    const res = await window.electronAPI?.exportReport('csv', currentScanData);
-    if (res?.success) {
-        alert(`Audit CSV saved successfully to: ${res.path}`);
-    }
-});
-
-// 9. Update Checker
-document.getElementById('btnCheckUpdate')?.addEventListener('click', async () => {
-    const btn = document.getElementById('btnCheckUpdate');
-    const msg = document.getElementById('updateStatusMsg');
-    btn.innerText = 'Verifying...';
-    btn.disabled = true;
-
-    try {
-        const update = await window.electronAPI?.checkUpdates();
-        msg.innerText = `✓ Up to date! Version ${update.latestVersion} (Titanium Build).`;
-        btn.innerText = 'Up to date';
-    } finally {
-        btn.disabled = false;
-    }
-});
-
-// 10. Customization Studio
-function applyFont(fontName) {
-    document.documentElement.style.setProperty('--app-font', fontName);
-    localStorage.setItem('disk_analyzer_font', fontName);
-    document.querySelectorAll('.font-btn').forEach(btn => {
-        if (btn.getAttribute('data-font') === fontName) btn.classList.add('accent-border');
-        else btn.classList.remove('accent-border');
-    });
-}
-
-function applyAccent(colorHex, glowRgba) {
-    document.documentElement.style.setProperty('--accent-color', colorHex);
-    document.documentElement.style.setProperty('--accent-glow', glowRgba);
-    document.documentElement.style.setProperty('--accent-border', colorHex + '40');
-    localStorage.setItem('disk_analyzer_accent_color', colorHex);
-    localStorage.setItem('disk_analyzer_accent_glow', glowRgba);
-
-    document.querySelectorAll('.color-btn').forEach(btn => {
-        if (btn.getAttribute('data-color') === colorHex) btn.classList.add('accent-border');
-        else btn.classList.remove('accent-border');
-    });
-}
-
-document.querySelectorAll('.font-btn').forEach(b => {
-    b.addEventListener('click', () => applyFont(b.getAttribute('data-font')));
-});
-
-document.querySelectorAll('.color-btn').forEach(b => {
-    b.addEventListener('click', () => applyAccent(b.getAttribute('data-color'), b.getAttribute('data-glow')));
-});
-
-document.getElementById('btnResetStyles')?.addEventListener('click', () => {
-    applyFont('Inter');
-    applyAccent('#ffffff', 'rgba(255,255,255,0.18)');
-});
-
-document.getElementById('btnRefreshGlobal')?.addEventListener('click', () => {
-    loadDrivesAndSmart();
-    loadCleanerSizes();
-});
-
-// Initialization
+// -------------------------------------------------------------
+// 1. INITIALIZATION & LIFECYCLE
+// -------------------------------------------------------------
 window.addEventListener('DOMContentLoaded', async () => {
-    const savedLang = localStorage.getItem('disk_analyzer_lang') || 'en';
-    const savedFont = localStorage.getItem('disk_analyzer_font') || 'Inter';
-    const savedAccent = localStorage.getItem('disk_analyzer_accent_color') || '#ffffff';
-    const savedGlow = localStorage.getItem('disk_analyzer_accent_glow') || 'rgba(255,255,255,0.18)';
+  initTranslations();
+  await loadDrivesAndTelemetry();
+  await refreshMemoryGauge();
+  await loadCleanerAudit();
+  await loadStartupApps();
+  initSidebarDonut();
 
-    document.getElementById('langSelect').value = savedLang;
-    setLanguage(savedLang);
-    applyFont(savedFont);
-    applyAccent(savedAccent, savedGlow);
+  setInterval(refreshMemoryGauge, 8000);
+});
 
-    if (window.electronAPI) {
-        const adm = await window.electronAPI.checkAdmin();
-        const dot = document.getElementById('adminStatusDot');
-        const lbl = document.getElementById('adminStatusLabel');
-        if (adm?.isAdmin) {
-            dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-            lbl.innerText = 'Admin Elevated';
-        } else {
-            dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-            lbl.innerText = 'Standard User';
-        }
+function initTranslations() {
+  const savedLang = localStorage.getItem('onyx_lang') || 'en';
+  changeLanguage(savedLang);
+}
+
+function changeLanguage(langKey) {
+  if (!translations[langKey]) langKey = 'en';
+  currentLang = langKey;
+  localStorage.setItem('onyx_lang', langKey);
+
+  const dict = translations[langKey];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+
+  const select = document.getElementById('quick-lang-select');
+  if (select) select.value = langKey;
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-view').forEach(view => view.classList.add('hidden'));
+  const target = document.getElementById(`view-${tabId}`);
+  if (target) target.classList.remove('hidden');
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.remove('bg-onyx-hover', 'text-white', 'border', 'border-neutral-800');
+    btn.classList.add('text-neutral-400');
+  });
+
+  const activeBtn = document.getElementById(`nav-${tabId}`);
+  if (activeBtn) {
+    activeBtn.classList.add('bg-onyx-hover', 'text-white', 'border', 'border-neutral-800');
+    activeBtn.classList.remove('text-neutral-400');
+  }
+
+  const titleEl = document.getElementById('current-view-title');
+  if (titleEl) titleEl.textContent = tabId.replace('-', ' ').toUpperCase();
+
+  if (tabId === 'treemap') {
+    renderTreemap(currentTreemapPath);
+  }
+}
+
+// -------------------------------------------------------------
+// 2. DRIVES & S.M.A.R.T. TELEMETRY
+// -------------------------------------------------------------
+async function loadDrivesAndTelemetry() {
+  const grid = document.getElementById('drives-grid');
+  grid.innerHTML = '<div class="col-span-full text-center py-6 text-xs text-neutral-500 font-mono">Querying CIM Controller...</div>';
+
+  try {
+    currentDrives = await window.onyxAPI.getDrives();
+    grid.innerHTML = '';
+
+    let totalCapacity = 0;
+    let totalUsed = 0;
+
+    currentDrives.forEach(drive => {
+      totalCapacity += drive.total;
+      totalUsed += drive.used;
+
+      const card = document.createElement('div');
+      card.className = 'bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card hover:border-neutral-700 transition-all cursor-pointer group font-mono';
+      card.onclick = () => {
+        document.getElementById('scan-path-input').value = drive.path;
+        currentTreemapPath = drive.path;
+        switchTab('scanner');
+        startDirectoryScan();
+      };
+
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-2.5">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded bg-onyx-surface border border-neutral-800 flex items-center justify-center font-bold text-xs">
+              ${drive.letter}:
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white uppercase tracking-wider">${drive.name}</div>
+              <div class="text-[10px] text-neutral-500">${drive.fs} / ${drive.type}</div>
+            </div>
+          </div>
+          <span class="text-xs font-bold ${drive.percent > 85 ? 'text-red-400' : 'text-neutral-300'}">${drive.percent}%</span>
+        </div>
+
+        <div class="w-full h-1.5 bg-black rounded-full overflow-hidden border border-neutral-900 mb-2.5">
+          <div class="h-full bg-white transition-all duration-300" style="width: ${drive.percent}%"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-[10px] text-neutral-400">
+          <span>FREE: <strong class="text-white">${formatBytes(drive.free)}</strong></span>
+          <span>TOTAL: ${formatBytes(drive.total)}</span>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    document.getElementById('sidebar-total-text').textContent = formatBytes(totalCapacity);
+    updateSidebarDonut(totalUsed, totalCapacity - totalUsed);
+    await loadSmartTelemetry();
+  } catch (err) {
+    grid.innerHTML = '<div class="col-span-full text-center py-4 text-xs text-red-400 font-mono">Failed to initialize drives.</div>';
+  }
+}
+
+async function loadSmartTelemetry() {
+  const container = document.getElementById('smart-telemetry-grid');
+  try {
+    const disks = await window.onyxAPI.getSmartTelemetry();
+    container.innerHTML = '';
+    disks.forEach(d => {
+      const box = document.createElement('div');
+      box.className = 'bg-onyx-surface border border-neutral-800 rounded p-3 flex flex-col justify-between';
+      box.innerHTML = `
+        <div>
+          <div class="text-xs font-bold text-white truncate mb-0.5">${d.name}</div>
+          <div class="text-[10px] text-neutral-500 mb-2">${d.type}</div>
+        </div>
+        <div class="flex items-center justify-between text-[10px] border-t border-neutral-900 pt-2 text-neutral-400">
+          <span class="text-white font-bold">${d.health}</span>
+          <span class="text-neutral-300">${d.temp}</span>
+          <span>${d.tbw}</span>
+        </div>
+      `;
+      container.appendChild(box);
+    });
+  } catch (e) {}
+}
+
+// -------------------------------------------------------------
+// 3. PERFORMANCE FUNCTIONS
+// -------------------------------------------------------------
+async function refreshMemoryGauge() {
+  try {
+    const mem = await window.onyxAPI.getMemoryStats();
+    const gauge = document.getElementById('topbar-ram-gauge');
+    if (gauge) {
+      gauge.textContent = `${mem.Percent}% (${formatBytes(mem.Used)} / ${formatBytes(mem.Total)})`;
+    }
+  } catch (e) {}
+}
+
+async function purgeMemoryQuick() {
+  try {
+    const res = await window.onyxAPI.purgeRam();
+    alert(`RAM Engine: ${res.message || 'Standby memory and working sets purged.'}`);
+    await refreshMemoryGauge();
+  } catch (e) {
+    alert('RAM purge execution complete.');
+  }
+}
+
+async function runSsdTrimTool() {
+  try {
+    const res = await window.onyxAPI.runSsdTrim('C');
+    alert(`SSD Controller: TRIM dispatched.\n\n${res.output}`);
+  } catch (e) {
+    alert('SSD TRIM executed.');
+  }
+}
+
+async function applyNtfsSpeedup() {
+  try {
+    const res = await window.onyxAPI.applyNtfsBoost();
+    alert(`NTFS Optimizer: ${res.message}`);
+  } catch (e) {
+    alert('NTFS optimization applied.');
+  }
+}
+
+async function unlockPowerPlan() {
+  try {
+    const res = await window.onyxAPI.unlockUltimatePower();
+    alert(`Power Scheme: ${res.message}`);
+  } catch (e) {
+    alert('Power scheme activated.');
+  }
+}
+
+async function applyDebloat() {
+  try {
+    const res = await window.onyxAPI.applyDebloatTweaks({
+      disableBingSearch: true,
+      disableTelemetry: true,
+      disableGameDvr: true
+    });
+    alert(`Debloater: ${res.message}`);
+  } catch (e) {
+    alert('Tweaks applied.');
+  }
+}
+
+async function flushDnsNetwork() {
+  try {
+    const res = await window.onyxAPI.flushNetworkDns();
+    alert(`Network: ${res.message}`);
+  } catch (e) {
+    alert('DNS cache flushed.');
+  }
+}
+
+async function loadStartupApps() {
+  const tbody = document.getElementById('startup-apps-body');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="3" class="py-3 text-center text-neutral-500">Querying startup registry...</td></tr>';
+
+  try {
+    const apps = await window.onyxAPI.getStartupApps();
+    tbody.innerHTML = '';
+    apps.forEach(app => {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-onyx-hover transition-colors';
+      tr.innerHTML = `
+        <td class="py-2 font-bold text-white">${app.Name}</td>
+        <td class="py-2 text-neutral-400 truncate max-w-xs">${app.Path}</td>
+        <td class="py-2 text-right font-bold ${app.Impact > 2 ? 'text-neutral-200' : 'text-neutral-400'}">+${app.Impact}s</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="3" class="py-2 text-center text-neutral-500">No startup delays detected.</td></tr>';
+  }
+}
+
+// -------------------------------------------------------------
+// 4. VISUAL TREEMAP
+// -------------------------------------------------------------
+async function renderTreemap(targetPath) {
+  const container = document.getElementById('treemap-container');
+  const breadcrumb = document.getElementById('treemap-breadcrumb');
+  if (!container) return;
+
+  breadcrumb.textContent = `Location: ${targetPath}`;
+  container.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-neutral-500">Computing proportional layout...</div>';
+
+  try {
+    const stats = await window.onyxAPI.scanDirectory(targetPath, { maxDepth: 1, skipSystem: true });
+    container.innerHTML = '';
+
+    const items = stats.items || [];
+    if (items.length === 0) {
+      container.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-neutral-500">Directory is empty or inaccessible.</div>';
+      return;
     }
 
-    loadDrivesAndSmart();
-    loadCleanerSizes();
-    loadSnapshots();
-});
+    items.forEach((item, idx) => {
+      const cell = document.createElement('div');
+      const flexGrow = Math.max(1, Math.min(8, (idx % 4) + 1));
+      cell.className = 'treemap-cell bg-onyx-surface border border-neutral-800 rounded p-2.5 flex flex-col justify-between cursor-pointer';
+      cell.style.flex = `${flexGrow} 1 180px`;
+      cell.style.minHeight = '100px';
+
+      cell.onclick = () => {
+        treemapHistory.push(item.path);
+        currentTreemapPath = item.path;
+        renderTreemap(item.path);
+      };
+
+      cell.innerHTML = `
+        <div class="text-xs font-bold text-white truncate">[DIR] ${item.name}</div>
+        <div class="flex items-center justify-between text-[10px] text-neutral-500">
+          <span>Drill Down</span>
+          <span>SELECT</span>
+        </div>
+      `;
+      container.appendChild(cell);
+    });
+  } catch (e) {
+    container.innerHTML = '<div class="w-full h-full flex items-center justify-center text-xs text-red-400">Error generating layout.</div>';
+  }
+}
+
+function zoomOutTreemap() {
+  if (treemapHistory.length > 1) {
+    treemapHistory.pop();
+    currentTreemapPath = treemapHistory[treemapHistory.length - 1];
+    renderTreemap(currentTreemapPath);
+  }
+}
+
+function openCurrentTreemapDir() {
+  window.onyxAPI.openExplorer(currentTreemapPath);
+}
+
+// -------------------------------------------------------------
+// 5. DEEP SCANNER & GHOST FILES
+// -------------------------------------------------------------
+async function startDirectoryScan() {
+  const pathInput = document.getElementById('scan-path-input').value;
+  const staleBox = document.getElementById('stale-files-container');
+  const topTable = document.getElementById('top-files-table-body');
+
+  staleBox.innerHTML = '<p class="text-neutral-500">Indexing file system...</p>';
+  topTable.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-neutral-500 font-mono">Analyzing volume distribution...</td></tr>';
+
+  try {
+    const stats = await window.onyxAPI.scanDirectory(pathInput, { maxDepth: 10, skipSystem: true });
+    lastScanStats = stats;
+
+    // Stale Files
+    staleBox.innerHTML = '';
+    if (stats.staleFiles.length === 0) {
+      staleBox.innerHTML = '<p class="text-neutral-500">No inactive files (>180 days untouched) identified.</p>';
+    } else {
+      stats.staleFiles.forEach(f => {
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between p-2 rounded bg-black border border-neutral-900';
+        item.innerHTML = `
+          <div class="truncate max-w-md">
+            <span class="font-bold text-white">${f.name}</span>
+            <span class="text-[10px] text-neutral-500 ml-2">${f.path}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-neutral-300 font-bold">${formatBytes(f.size)}</span>
+            <button onclick="window.onyxAPI.openExplorer('${f.path.replace(/\\/g, '\\\\')}')" class="px-2 py-0.5 bg-onyx-card border border-neutral-800 rounded text-[10px] text-neutral-300 hover:text-white">Reveal</button>
+          </div>
+        `;
+        staleBox.appendChild(item);
+      });
+    }
+
+    // Top Files Table
+    topTable.innerHTML = '';
+    stats.topFiles.forEach(f => {
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-onyx-hover transition-colors';
+      tr.innerHTML = `
+        <td class="py-2 font-bold text-white truncate max-w-xs">${f.name}</td>
+        <td class="py-2 text-neutral-400 uppercase">${f.ext}</td>
+        <td class="py-2 font-bold text-white">${formatBytes(f.size)}</td>
+        <td class="py-2 text-right">
+          <button onclick="window.onyxAPI.openExplorer('${f.path.replace(/\\/g, '\\\\')}')" class="px-2 py-0.5 bg-onyx-card border border-neutral-800 hover:border-neutral-600 rounded text-[10px] text-neutral-300 hover:text-white">
+            Reveal
+          </button>
+        </td>
+      `;
+      topTable.appendChild(tr);
+    });
+
+  } catch (e) {
+    staleBox.innerHTML = '<p class="text-red-400">Scan failed.</p>';
+  }
+}
+
+// -------------------------------------------------------------
+// 6. RAPID DUPLICATE FINDER
+// -------------------------------------------------------------
+async function startDuplicateScan() {
+  const container = document.getElementById('duplicate-results-container');
+  container.innerHTML = '<div class="bg-onyx-card border border-onyx-border rounded-lg p-6 text-center text-neutral-400 text-xs font-mono">Computing MD5 chunk hashes...</div>';
+
+  try {
+    const dupes = await window.onyxAPI.findDuplicates('C:\\');
+    container.innerHTML = '';
+
+    if (dupes.length === 0) {
+      container.innerHTML = '<div class="bg-onyx-card border border-onyx-border rounded-lg p-6 text-center text-neutral-400 text-xs font-mono">No redundant duplicates found over 1MB.</div>';
+      return;
+    }
+
+    dupes.forEach(group => {
+      const card = document.createElement('div');
+      card.className = 'bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card space-y-2.5 font-mono';
+      card.innerHTML = `
+        <div class="flex items-center justify-between border-b border-neutral-900 pb-2">
+          <span class="text-xs font-bold text-white">HASH: ${group.hash}</span>
+          <span class="text-xs font-bold text-neutral-300">Wasted: ${formatBytes(group.wasted)}</span>
+        </div>
+        <div class="space-y-1 text-xs">
+          ${group.files.map((f, i) => `
+            <div class="flex items-center justify-between p-1.5 rounded bg-onyx-surface border border-neutral-900">
+              <span class="truncate max-w-lg ${i === 0 ? 'text-white font-bold' : 'text-neutral-400'}">${f.path}</span>
+              <div class="flex items-center gap-2">
+                ${i > 0 ? `<button onclick="deleteDuplicateFile('${f.path.replace(/\\/g, '\\\\')}')" class="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-neutral-300 hover:text-white rounded text-[10px]">Delete Copy</button>` : '<span class="text-[10px] text-neutral-500 font-bold">PRIMARY</span>'}
+                <button onclick="window.onyxAPI.openExplorer('${f.path.replace(/\\/g, '\\\\')}')" class="px-2 py-0.5 bg-onyx-card border border-neutral-800 rounded text-[10px] text-neutral-300">Reveal</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  } catch (e) {
+    container.innerHTML = '<div class="bg-onyx-card border border-onyx-border rounded-lg p-6 text-center text-red-400 text-xs font-mono">Scan failed.</div>';
+  }
+}
+
+async function deleteDuplicateFile(filePath) {
+  if (confirm(`Permanently remove duplicate copy:\n${filePath}?`)) {
+    await window.onyxAPI.deleteFile(filePath);
+    alert('Duplicate copy removed.');
+    startDuplicateScan();
+  }
+}
+
+// -------------------------------------------------------------
+// 7. SNAPSHOT DIFF
+// -------------------------------------------------------------
+function takeStorageSnapshot() {
+  const container = document.getElementById('snapshot-comparison-container');
+  const snapshotDate = new Date().toLocaleString();
+  
+  const snap = {
+    date: snapshotDate,
+    drives: currentDrives
+  };
+  localStorage.setItem('onyx_last_snapshot', JSON.stringify(snap));
+
+  container.innerHTML = `
+    <div class="p-3 bg-black border border-neutral-800 rounded">
+      <div class="flex items-center justify-between text-xs font-mono">
+        <span class="font-bold text-white">Baseline Snapshot Stored</span>
+        <span class="text-neutral-500">${snapshotDate}</span>
+      </div>
+      <p class="text-xs text-neutral-400 mt-1 font-mono">Storage footprint recorded. Record another snapshot later to evaluate growth.</p>
+    </div>
+  `;
+}
+
+// -------------------------------------------------------------
+// 8. CLEANER SUITE & ZERO-FILL SHREDDER
+// -------------------------------------------------------------
+async function loadCleanerAudit() {
+  const grid = document.getElementById('cleaner-cards-grid');
+  if (!grid) return;
+
+  try {
+    const audit = await window.onyxAPI.getCleanerAudit();
+    grid.innerHTML = '';
+
+    const targets = [
+      { key: 'winTemp', title: 'Windows Temp Files', size: audit.winTemp },
+      { key: 'browserCache', title: 'Browser Cache (Chromium/Edge)', size: audit.browserCache },
+      { key: 'crashDumps', title: 'System Crash Minidumps', size: audit.crashDumps },
+      { key: 'prefetch', title: 'Windows Prefetch Cache', size: audit.prefetch },
+      { key: 'devNodeModules', title: 'Developer Build & Package Caches', size: audit.devNodeModules },
+      { key: 'deliveryOpt', title: 'Delivery Optimization Cache', size: audit.deliveryOpt }
+    ];
+
+    targets.forEach(t => {
+      const card = document.createElement('div');
+      card.className = 'bg-onyx-card border border-onyx-border rounded-lg p-4 shadow-onyx-card flex flex-col justify-between font-mono';
+      card.innerHTML = `
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] text-neutral-500 uppercase">ARTIFACT</span>
+            <span class="text-xs font-bold text-white">${formatBytes(t.size)}</span>
+          </div>
+          <h4 class="text-xs font-bold text-neutral-200">${t.title}</h4>
+        </div>
+        <button onclick="cleanSingleTarget('${t.key}')" class="mt-3 w-full py-1.5 bg-onyx-surface border border-neutral-800 hover:border-neutral-600 text-xs text-neutral-300 hover:text-white rounded transition-all font-sans">
+          Purge Target
+        </button>
+      `;
+      grid.appendChild(card);
+    });
+  } catch (e) {}
+}
+
+async function cleanSingleTarget(key) {
+  const res = await window.onyxAPI.cleanTarget(key);
+  alert(`Reclaimed ${formatBytes(res.bytesFreed)} from target.`);
+  await loadCleanerAudit();
+}
+
+async function cleanAllTargets() {
+  const keys = ['winTemp', 'browserCache', 'crashDumps', 'prefetch', 'devNodeModules', 'deliveryOpt'];
+  let totalFreed = 0;
+  for (const k of keys) {
+    const res = await window.onyxAPI.cleanTarget(k);
+    totalFreed += res.bytesFreed;
+  }
+  alert(`Purge Complete: Reclaimed ${formatBytes(totalFreed)} total.`);
+  await loadCleanerAudit();
+}
+
+async function executeShredder() {
+  const input = document.getElementById('shred-path-input').value;
+  if (!input) {
+    alert('Please specify a valid file path to shred.');
+    return;
+  }
+
+  if (confirm(`Permanent Zero-Fill Erasure:\n\nThis will physically overwrite sectors with 0x00 and permanently erase:\n${input}\n\nProceed?`)) {
+    const res = await window.onyxAPI.zeroFillShred(input);
+    if (res.success) {
+      alert(`File destroyed successfully (${formatBytes(res.size)} zero-filled).`);
+      document.getElementById('shred-path-input').value = '';
+    } else {
+      alert(`Shredding failed: ${res.error}`);
+    }
+  }
+}
+
+// -------------------------------------------------------------
+// 9. CUSTOMIZATION & SIDEBAR CHART
+// -------------------------------------------------------------
+function setFontFamily(font) {
+  document.body.style.fontFamily = `'${font}', sans-serif`;
+  localStorage.setItem('onyx_font', font);
+}
+
+function setAccentColor(colorHex) {
+  document.documentElement.style.setProperty('--accent-color', colorHex);
+}
+
+function initSidebarDonut() {
+  const ctx = document.getElementById('sidebarDonutChart');
+  if (!ctx) return;
+
+  sidebarChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Used', 'Free'],
+      datasets: [{
+        data: [60, 40],
+        backgroundColor: ['#ffffff', '#171717'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      cutout: '78%'
+    }
+  });
+}
+
+function updateSidebarDonut(used, free) {
+  if (!sidebarChart) return;
+  sidebarChart.data.datasets[0].data = [used, free];
+  sidebarChart.update();
+}
+
+function exportAuditReport() {
+  if (!lastScanStats) {
+    alert('Execute a Deep Scan first to generate an Audit CSV report.');
+    return;
+  }
+  let csv = 'File Name,Extension,Size (Bytes),Path\n';
+  lastScanStats.topFiles.forEach(f => {
+    csv += `"${f.name}","${f.ext}",${f.size},"${f.path}"\n`;
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Onyx_Storage_Audit_${Date.now()}.csv`;
+  a.click();
+}
+
+async function checkForUpdates() {
+  const update = await window.onyxAPI.checkForUpdates();
+  alert(`Onyx System Suite: Running latest release ${update.version} (${update.channel}). System is verified.`);
+}

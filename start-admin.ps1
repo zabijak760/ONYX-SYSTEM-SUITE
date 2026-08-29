@@ -1,22 +1,34 @@
-# Disk Analyzer Pro v4.0 Titanium - Elevated Launcher
-$ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+# ==========================================================
+# Onyx System Suite v5.0 (Titanium Edition) Launcher
+# Auto-elevates to Administrator for direct CIM/WMI & TRIM access
+# ==========================================================
 
-# Check for Administrator privileges
-$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+$CurrentDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+Set-Location $CurrentDir
 
-if (-not $isAdmin) {
-    Write-Host "Elevating privileges for direct disk CIM & SMART telemetry access..." -ForegroundColor Cyan
+# Self-elevate to Administrator
+if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Host "[*] Requesting Administrator Privileges for Low-Level CIM & TRIM Engine..." -ForegroundColor Cyan
     Start-Process powershell.exe -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$PSCommandPath`"" -Verb RunAs
-    exit
+    Exit
 }
 
-Set-Location -Path $ScriptDir
+Write-Host "==========================================================" -ForegroundColor DarkGray
+Write-Host "       ◈ ONYX SYSTEM SUITE v5.0 (TITANIUM ENGINE)        " -ForegroundColor White
+Write-Host "==========================================================" -ForegroundColor DarkGray
 
-# Check node modules
+# Check Node.js
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    Write-Host "[!] Node.js not detected. Please install Node.js (v18+) from https://nodejs.org" -ForegroundColor Red
+    Pause
+    Exit
+}
+
+# Install dependencies if node_modules missing
 if (-not (Test-Path "node_modules")) {
-    Write-Host "Installing production dependencies..." -ForegroundColor Yellow
+    Write-Host "[*] Installing Onyx Electron Runtime Engine..." -ForegroundColor Yellow
     npm install
 }
 
-Write-Host "Starting Disk Analyzer Pro Titanium v4.0..." -ForegroundColor Green
+Write-Host "[*] Initializing Onyx Pitch-Black OLED UI & Controller..." -ForegroundColor Green
 npm start

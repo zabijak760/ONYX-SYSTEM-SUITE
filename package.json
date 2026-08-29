@@ -1,30 +1,42 @@
 {
-  "name": "disk-analyzer-pro-v4",
-  "version": "4.0.0",
-  "description": "Disk Analyzer Pro Ultimate Titanium - Next-Gen Storage & SSD Management Suite",
+  "name": "onyx-system-suite",
+  "version": "5.0.0",
+  "description": "Onyx System Suite - Next-Gen OLED Windows Storage, Telemetry & Performance Tuning Engine",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "electron-builder --win"
+    "build": "electron-builder --win --x64"
+  },
+  "keywords": [
+    "onyx",
+    "disk-analyzer",
+    "system-optimizer",
+    "ram-cleaner",
+    "ssd-trim",
+    "smart-telemetry",
+    "treemap",
+    "duplicate-finder",
+    "electron",
+    "tailwind"
+  ],
+  "author": "Onyx Core Team",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^44.0.0",
+    "electron-builder": "^26.15.3"
   },
   "build": {
-    "appId": "com.diskanalyzer.pro.titanium",
-    "productName": "Disk Analyzer Pro Ultimate",
+    "appId": "com.onyx.systemsuite",
+    "productName": "Onyx System Suite",
+    "directories": {
+      "output": "dist"
+    },
     "win": {
       "target": [
         "nsis",
         "portable"
       ],
       "requestedExecutionLevel": "requireAdministrator"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true
     }
-  },
-  "devDependencies": {
-    "electron": "^44.0.0",
-    "electron-builder": "^26.15.3"
   }
 }
